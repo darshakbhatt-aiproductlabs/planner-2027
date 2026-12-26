@@ -4149,44 +4149,15 @@ body.tray-open-left  .app { padding-left: 378px; }
 .mm-color-dot:hover { transform: scale(1.2); border-color: #fff; }
 .mm-hub-add-hint { font-size: 9px; opacity: 0.72; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
 
-/* Download + Email Capture + Donation QR Modal */
-.modal.dl-modal { max-width: 680px; }
-.dl-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  gap: 16px;
-  align-items: start;
-}
-@media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }
-.qr-card {
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 14px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.qr-frame {
-  width: 176px;
-  height: 176px;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 10px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-.qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.qr-placeholder {
-  font-size: 10.5px;
-  color: #334155;
-  line-height: 1.4;
-  text-align: center;
-  padding: 8px;
+/* Download + Email Capture Modal (single-column, QR removed, honeypot protected) */
+.modal.dl-modal { max-width: 440px; }
+.dl-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 </style>
 </head>
@@ -4475,8 +4446,6 @@ function createDefaultState() {
     waterUndoStack: [],
     japaLog: {},
     leadCapture: {
-      webhookUrl: '', // optional Formspree / Google Sheet / Zapier webhook URL
-      qrDataUrl: '',  // optional custom QR uploaded locally in Settings
       requireEmail: true,
     },
     leads: [],
@@ -4705,7 +4674,7 @@ function loadState() {
     if (!Array.isArray(merged.shopping)) merged.shopping = createDefaultState().shopping;
     if (!Array.isArray(merged.people)) merged.people = createDefaultState().people;
     merged.theList = (merged.theList || []).map(it => ({ ...it, status: it.status || (it.done ? 'done' : 'todo') }));
-    if (!merged.leadCapture) merged.leadCapture = { webhookUrl: '', qrDataUrl: '', requireEmail: true };
+    if (!merged.leadCapture) merged.leadCapture = { requireEmail: true };
     if (!Array.isArray(merged.leads)) merged.leads = [];
     if (!merged.calendarSync) merged.calendarSync = { googleClientId: '', outlookClientId: '', icsUrl: '', lastSync: '', connectedProvider: '' };
     merged.theList = (merged.theList || []).map(it => ({
@@ -7148,13 +7117,10 @@ function renderTray() {
         <button class="btn-accent" id="trDownloadHtml" style="width:100%;font-size:11.5px;padding:7px 12px">⬇ Download Offline HTML</button>
         <label class="sacred-toggle" style="font-size:10px;color:var(--text-muted)"><input type="checkbox" id="trDlIncludeData" checked> Include my saved layout, themes &amp; goals</label>
         <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">One portable <code>.html</code> file users can open locally in any browser on Mac or PC (works offline; custom deity portraits stay in <code>assets/deities/</code> when hosted).</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px">
-          <div class="form-field" style="margin-top:4px"><label>Lead Webhook URL (Formspree / Sheet)</label><input id="trWebhookInp" placeholder="https://formspree.io/f/..." value="${esc(state.leadCapture?.webhookUrl||'')}"></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button class="btn-ghost" id="trUploadQr" style="font-size:10px;padding:4px 9px">Upload Donation QR</button>
-          <button class="btn-ghost" id="trExportLeads" style="font-size:10px;padding:4px 9px">Leads CSV (${(state.leads||[]).length})</button>
-        </div>
-        <button class="btn-ghost" id="trShareLink" style="font-size:10.5px;padding:5px 10px">Share link</button>
+        <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">No database keys or payment QR codes are stored in the client HTML. Download emails submit securely to <code>/api/lead</code> (server-side Supabase once connected).</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn-ghost" id="trExportLeads" style="font-size:10.5px;padding:5px 10px">Leads CSV (${(state.leads||[]).length})</button>
+          <button class="btn-ghost" id="trShareLink" style="font-size:10.5px;padding:5px 10px">Share link</button>
           <button class="btn-ghost" id="trExportJson" style="font-size:10.5px;padding:5px 10px">Export JSON</button>
           <button class="btn-ghost" id="trImportJson" style="font-size:10.5px;padding:5px 10px">Import JSON</button>
           <button class="btn-ghost" id="trResetLayout" style="font-size:10.5px;padding:5px 10px">Reset Layout</button>
@@ -7299,23 +7265,6 @@ function bindTrayEvents(tray) {
   bindVal('#trGoalSleep', v => state.profile.sleepGoal = Math.max(4, Number(v)||8));
   bindVal('#trGcalId', v => state.calendarSync.googleClientId = v.trim());
   bindVal('#trOutlookId', v => state.calendarSync.outlookClientId = v.trim());
-  bindVal('#trWebhookInp', v => { if(!state.leadCapture) state.leadCapture={}; state.leadCapture.webhookUrl = v.trim(); });
-  const uq = tray.querySelector('#trUploadQr');
-  if (uq) uq.onclick = () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const f = inp.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        if (!state.leadCapture) state.leadCapture = {};
-        state.leadCapture.qrDataUrl = String(r.result || '');
-        saveState(); showToast('Donation QR updated!');
-      };
-      r.readAsDataURL(f);
-    };
-    inp.click();
-  };
   const elCsv = tray.querySelector('#trExportLeads');
   if (elCsv) elCsv.onclick = () => {
     const rows = [['Name','Email','Contact','Date','Theme'], ...(state.leads||[]).map(l => [l.name||'', l.email||'', l.contact||'', l.date||'', l.theme||''])];
@@ -7373,47 +7322,35 @@ function bindTrayEvents(tray) {
 }
 
 function openDownloadModal(defaultInclude = true) {
-  const qrSrc = state.leadCapture?.qrDataUrl || './assets/donate-qr.png';
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <span class="card-title">${ICONS.sparkles} Download Your Offline Planner</span>
       <button class="btn-ghost" data-close style="padding:2px 9px">×</button>
     </div>
-    <div class="dl-grid">
-      <form id="dlLeadForm" style="display:flex;flex-direction:column;gap:9px">
-        <p style="font-size:11.5px;color:var(--text-soft);margin:0;line-height:1.45">
-          Enter your email to download the portable <strong>.html</strong> planner you can run offline on Mac or PC. We'll only use it for major updates &amp; templates.
-        </p>
-        <div class="form-field">
-          <label>Name (optional)</label>
-          <input id="dlNameInp" placeholder="Your name" value="${esc(state.profile.name || '')}">
-        </div>
-        <div class="form-field">
-          <label>Email address *</label>
-          <input id="dlEmailInp" type="email" required placeholder="you@example.com">
-        </div>
-        <div class="form-field">
-          <label>Phone / Handle (optional)</label>
-          <input id="dlContactInp" placeholder="@instagram or +91 / phone">
-        </div>
-        <label class="sacred-toggle" style="font-size:11px;color:var(--text-soft)">
-          <input type="checkbox" id="dlIncStateChk" ${defaultInclude ? 'checked' : ''}>
-          Include my current layout, themes &amp; goals
-        </label>
-        <button type="submit" class="btn-accent" id="dlSubmitBtn" style="padding:9px 14px;font-size:12.5px">⬇ Download Planner (.html)</button>
-        <div style="font-size:9.5px;color:var(--text-muted)">${state.leadCapture?.webhookUrl ? 'Connected to live lead webhook.' : 'Tip: Add a Formspree/Google Sheet webhook in Studio → Settings to receive emails automatically.'}</div>
-      </form>
-
-      <div class="qr-card">
-        <div style="font-size:10px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;color:var(--accent-bright)">Support the Creator</div>
-        <div class="qr-frame" id="dlQrFrame">
-          <img src="${esc(qrSrc)}" alt="Donation QR Scanner" onerror="this.remove();document.getElementById('dlQrFrame').innerHTML='<div class=&quot;qr-placeholder&quot;><strong>QR Scanner Slot</strong><br><br>Upload your QR image in<br><strong>Studio → Settings</strong><br>or share it in chat to publish it live!</div>'">
-        </div>
-        <div style="font-size:11px;color:var(--text-soft);line-height:1.4">
-          Enjoying this planner? Scan to chip in any amount and support the effort! 🙏
-        </div>
+    <form id="dlLeadForm" style="display:flex;flex-direction:column;gap:10px">
+      <p style="font-size:11.5px;color:var(--text-soft);margin:0;line-height:1.45">
+        Enter your email to download the portable <strong>.html</strong> planner you can run offline on Mac or PC. We'll only use it for major updates &amp; templates.
+      </p>
+      <div class="form-field">
+        <label>Name (optional)</label>
+        <input id="dlNameInp" maxlength="120" placeholder="Your name" value="${esc(state.profile.name || '')}">
       </div>
-    </div>
+      <div class="form-field">
+        <label>Email address *</label>
+        <input id="dlEmailInp" type="email" maxlength="180" required placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-field">
+        <label>Phone / Handle (optional)</label>
+        <input id="dlContactInp" maxlength="80" placeholder="@instagram or +91 / phone">
+      </div>
+      <input class="dl-hp" id="dlHpInp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="sacred-toggle" style="font-size:11px;color:var(--text-soft)">
+        <input type="checkbox" id="dlIncStateChk" ${defaultInclude ? 'checked' : ''}>
+        Include my current layout, themes &amp; goals
+      </label>
+      <button type="submit" class="btn-accent" id="dlSubmitBtn" style="padding:9px 14px;font-size:12.5px">⬇ Download Planner (.html)</button>
+      <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">Your info is never shared publicly. Protected server-side submission with zero exposed credentials.</div>
+    </form>
   `, (el, close) => {
     document.getElementById('modalContent').classList.add('dl-modal');
     const cleanClose = () => { document.getElementById('modalContent').classList.remove('dl-modal'); close(); };
@@ -7421,11 +7358,19 @@ function openDownloadModal(defaultInclude = true) {
 
     el.querySelector('#dlLeadForm').onsubmit = async (e) => {
       e.preventDefault();
-      const email = el.querySelector('#dlEmailInp').value.trim();
-      const name = el.querySelector('#dlNameInp').value.trim();
-      const contact = el.querySelector('#dlContactInp').value.trim();
+      // Honeypot anti-bot check (silently ignore automated spam)
+      if ((el.querySelector('#dlHpInp')?.value || '').trim()) {
+        cleanClose();
+        return;
+      }
+      const email = el.querySelector('#dlEmailInp').value.trim().slice(0, 180);
+      const name = el.querySelector('#dlNameInp').value.trim().slice(0, 120);
+      const contact = el.querySelector('#dlContactInp').value.trim().slice(0, 80);
       const inc = !!el.querySelector('#dlIncStateChk').checked;
-      if (!email || !email.includes('@')) { showToast('Please enter a valid email address'); return; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        showToast('Please enter a valid email address');
+        return;
+      }
 
       const lead = { name, email, contact, date: new Date().toISOString(), theme: state.profile.theme };
       try {
@@ -7437,17 +7382,16 @@ function openDownloadModal(defaultInclude = true) {
         saveState();
       } catch {}
 
-      // If a Formspree / Google Sheet / Zapier webhook URL is set, POST lead live!
-      const hook = (state.leadCapture?.webhookUrl || '').trim();
-      if (hook) {
-        try {
-          fetch(hook, {
+      // Safe same-origin server endpoint (credentials stay strictly in Vercel env vars)
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          fetch('/api/lead', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(lead),
+            body: JSON.stringify({ name, email, contact, theme: state.profile.theme, website: '' }),
           }).catch(() => {});
-        } catch {}
-      }
+        }
+      } catch {}
 
       cleanClose();
       await downloadOfflineHtml(inc);
