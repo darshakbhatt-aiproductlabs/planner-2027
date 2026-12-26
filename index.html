@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="emerald">
+<html lang="en" data-theme="ocean">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,39 @@
    THEMES & DESIGN TOKENS
    Switchable live via data-theme on <html>
    ========================================================= */
+/* DEFAULT: OCEAN (User RGB 0, 100, 143 -> #00648f) */
 :root,
+html[data-theme="ocean"] {
+  --bg: #03080d;
+  --bg-ambient-1: rgba(0, 100, 143, 0.36);
+  --bg-ambient-2: rgba(14, 134, 186, 0.18);
+  --surface: rgba(7, 18, 28, 0.80);
+  --surface-solid: #07121c;
+  --surface-elev: rgba(10, 26, 40, 0.92);
+  --surface-hover: rgba(0, 100, 143, 0.16);
+  --border: rgba(114, 198, 232, 0.16);
+  --border-strong: rgba(34, 166, 219, 0.46);
+  --accent: #00648f;
+  --accent-bright: #67ccf2;
+  --accent-deep: #003e5c;
+  --accent-rgb: 0, 132, 186;
+  --accent-text: #ffffff;
+  --hero-grad: linear-gradient(145deg, rgba(0, 112, 158, 0.86) 0%, rgba(0, 74, 108, 0.72) 48%, rgba(5, 16, 26, 0.94) 100%);
+  --pace-grad: linear-gradient(155deg, rgba(0, 100, 143, 0.56) 0%, rgba(0, 62, 92, 0.44) 55%, rgba(5, 14, 22, 0.94) 100%);
+  --glow: 0 0 28px rgba(0, 132, 186, 0.28);
+  --glow-strong: 0 0 42px rgba(103, 204, 242, 0.48);
+  --text: #f0f8fc;
+  --text-soft: #b2cfde;
+  --text-muted: #6c8ea0;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --radius-card: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Barlow Condensed', 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 html[data-theme="emerald"] {
   --bg: #050806;
   --bg-ambient-1: rgba(34, 197, 94, 0.24);
@@ -2679,8 +2711,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   width: 146px;
   height: 146px;
   border-radius: 50%;
-  background: radial-gradient(circle at 42% 35%, #ffffff 0%, var(--accent-bright) 48%, var(--accent) 100%);
-  color: var(--accent-text);
+  background: radial-gradient(circle at 42% 35%, #ffffff 0%, var(--accent-bright) 56%, var(--accent) 100%);
+  color: #05121a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
   box-shadow: 0 0 48px rgba(var(--accent-rgb), 0.68), 0 0 96px rgba(var(--accent-rgb), 0.30);
   padding: 16px;
   border: 2px solid rgba(255, 255, 255, 0.72);
@@ -3246,7 +3279,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .toast {
   position: fixed;
   left: 20px;
-  bottom: 20px;
+  bottom: 68px;
   z-index: 120;
   display: flex;
   align-items: center;
@@ -4029,6 +4062,132 @@ body.tray-open-left  .app { padding-left: 378px; }
   body.tray-open-right .app { padding-right: 16px; }
   body.tray-open-left  .app { padding-left: 16px; }
 }
+
+/* Upgraded Mind Map Action Bar & Inline Node Controls */
+.mm-action-bar {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(8, 14, 20, 0.94);
+  border: 1px solid rgba(var(--accent-rgb), 0.50);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), var(--glow);
+  pointer-events: auto;
+  max-width: calc(100% - 28px);
+}
+.mm-sel-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  padding: 2px 8px;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mm-mini-act {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: var(--text-soft);
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.mm-mini-act:hover { border-color: var(--accent-bright); color: #fff; background: rgba(var(--accent-rgb), 0.22); }
+.mm-mini-act.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.mm-mini-act.danger { color: #fca5a5; border-color: rgba(248,113,113,0.35); }
+.mm-mini-act.danger:hover { background: rgba(248,113,113,0.28); color: #fff; }
+.mm-node-add-sub {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(var(--accent-rgb), 0.24);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  color: var(--accent-bright);
+  margin-left: 2px;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.mm-branch:hover .mm-node-add-sub,
+.mm-branch.selected .mm-node-add-sub,
+.mm-cat:hover .mm-node-add-sub { opacity: 1; }
+.mm-node-add-sub:hover { transform: scale(1.18); background: var(--accent); color: var(--accent-text); }
+.mm-branch.custom-tint { border-color: var(--mm-tint); box-shadow: 0 0 18px color-mix(in srgb, var(--mm-tint) 38%, transparent); }
+.mm-cat.selected { border-color: #fff; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45), var(--glow-strong); }
+.mm-collapse-btn {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.08);
+  color: var(--text-soft);
+  margin-left: 2px;
+}
+.mm-color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  cursor: pointer;
+}
+.mm-color-dot:hover { transform: scale(1.2); border-color: #fff; }
+.mm-hub-add-hint { font-size: 9px; opacity: 0.72; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Download + Email Capture + Donation QR Modal */
+.modal.dl-modal { max-width: 680px; }
+.dl-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }
+.qr-card {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.qr-frame {
+  width: 176px;
+  height: 176px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.qr-placeholder {
+  font-size: 10.5px;
+  color: #334155;
+  line-height: 1.4;
+  text-align: center;
+  padding: 8px;
+}
 </style>
 </head>
 <body>
@@ -4279,7 +4438,7 @@ function createDefaultState() {
     profile: {
       name: 'Alex',
       title: 'NOT ANOTHER PLANNER',
-      theme: 'emerald', // emerald | amber | cyan | violet | rose | gold | indigo | coral | teal | lime | ice | crimson | custom | sacred themes
+      theme: 'ocean', // ocean (default #00648f) | emerald | amber | cyan | violet | rose | gold | indigo | coral | teal | lime | ice | crimson | custom | sacred themes
       customAccent: '#38bdf8',
       sacredWatermark: true,
       sacredMantra: true,
@@ -4315,6 +4474,12 @@ function createDefaultState() {
     moveUndoStack: [],
     waterUndoStack: [],
     japaLog: {},
+    leadCapture: {
+      webhookUrl: '', // optional Formspree / Google Sheet / Zapier webhook URL
+      qrDataUrl: '',  // optional custom QR uploaded locally in Settings
+      requireEmail: true,
+    },
+    leads: [],
     customAffirmations: [],
     savedAffirmations: [],
     shutdownLog: {},
@@ -4540,6 +4705,8 @@ function loadState() {
     if (!Array.isArray(merged.shopping)) merged.shopping = createDefaultState().shopping;
     if (!Array.isArray(merged.people)) merged.people = createDefaultState().people;
     merged.theList = (merged.theList || []).map(it => ({ ...it, status: it.status || (it.done ? 'done' : 'todo') }));
+    if (!merged.leadCapture) merged.leadCapture = { webhookUrl: '', qrDataUrl: '', requireEmail: true };
+    if (!Array.isArray(merged.leads)) merged.leads = [];
     if (!merged.calendarSync) merged.calendarSync = { googleClientId: '', outlookClientId: '', icsUrl: '', lastSync: '', connectedProvider: '' };
     merged.theList = (merged.theList || []).map(it => ({
       id: it.id || uid('ls'), text: it.text,
@@ -4859,6 +5026,10 @@ let ui = {
   trayOpen: false,
   trayTab: 'panels', // panels | customize | settings
   trayPanelId: 'affirmation',
+  mmShowSubOnAll: true,
+  mmNeedsFit: true,
+  mmSelectedCatId: null,
+  mmUndoStack: [],
 };
 
 function saveState() {
@@ -5293,7 +5464,7 @@ function clearAccentOverrides(root) {
 
 function applyTheme() {
   const root = document.documentElement;
-  const t = state.profile.theme || 'emerald';
+  const t = state.profile.theme || 'ocean';
   const sacred = getSacredTheme(t);
   const ovMap = state.profile.sacredAccentOverrides || {};
   clearAccentOverrides(root);
@@ -6978,7 +7149,12 @@ function renderTray() {
         <label class="sacred-toggle" style="font-size:10px;color:var(--text-muted)"><input type="checkbox" id="trDlIncludeData" checked> Include my saved layout, themes &amp; goals</label>
         <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">One portable <code>.html</code> file users can open locally in any browser on Mac or PC (works offline; custom deity portraits stay in <code>assets/deities/</code> when hosted).</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px">
-          <button class="btn-ghost" id="trShareLink" style="font-size:10.5px;padding:5px 10px">Share link</button>
+          <div class="form-field" style="margin-top:4px"><label>Lead Webhook URL (Formspree / Sheet)</label><input id="trWebhookInp" placeholder="https://formspree.io/f/..." value="${esc(state.leadCapture?.webhookUrl||'')}"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn-ghost" id="trUploadQr" style="font-size:10px;padding:4px 9px">Upload Donation QR</button>
+          <button class="btn-ghost" id="trExportLeads" style="font-size:10px;padding:4px 9px">Leads CSV (${(state.leads||[]).length})</button>
+        </div>
+        <button class="btn-ghost" id="trShareLink" style="font-size:10.5px;padding:5px 10px">Share link</button>
           <button class="btn-ghost" id="trExportJson" style="font-size:10.5px;padding:5px 10px">Export JSON</button>
           <button class="btn-ghost" id="trImportJson" style="font-size:10.5px;padding:5px 10px">Import JSON</button>
           <button class="btn-ghost" id="trResetLayout" style="font-size:10.5px;padding:5px 10px">Reset Layout</button>
@@ -7123,6 +7299,33 @@ function bindTrayEvents(tray) {
   bindVal('#trGoalSleep', v => state.profile.sleepGoal = Math.max(4, Number(v)||8));
   bindVal('#trGcalId', v => state.calendarSync.googleClientId = v.trim());
   bindVal('#trOutlookId', v => state.calendarSync.outlookClientId = v.trim());
+  bindVal('#trWebhookInp', v => { if(!state.leadCapture) state.leadCapture={}; state.leadCapture.webhookUrl = v.trim(); });
+  const uq = tray.querySelector('#trUploadQr');
+  if (uq) uq.onclick = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        if (!state.leadCapture) state.leadCapture = {};
+        state.leadCapture.qrDataUrl = String(r.result || '');
+        saveState(); showToast('Donation QR updated!');
+      };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  };
+  const elCsv = tray.querySelector('#trExportLeads');
+  if (elCsv) elCsv.onclick = () => {
+    const rows = [['Name','Email','Contact','Date','Theme'], ...(state.leads||[]).map(l => [l.name||'', l.email||'', l.contact||'', l.date||'', l.theme||''])];
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'planner-2027-leads.csv';
+    a.click();
+    showToast('Exported leads CSV');
+  };
 
   tray.querySelectorAll('[data-tr-theme]').forEach(b => {
     b.onclick = () => { state.profile.theme = b.dataset.trTheme; applyTheme(); saveState(); renderCurrentView(); renderTray(); };
@@ -7162,14 +7365,94 @@ function bindTrayEvents(tray) {
   const ei = tray.querySelector('#trExpIcs'); if (ei) ei.onclick = () => { const blob = new Blob([exportIcsText()], { type: 'text/calendar;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `planner-${state.profile.targetYear}.ics`; a.click(); };
   const sl = tray.querySelector('#trShareLink'); if (sl) sl.onclick = () => { try { const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state)))); navigator.clipboard?.writeText(`${location.origin}${location.pathname}#share=${encodeURIComponent(b64)}`).then(() => showToast('Share link copied!')); } catch { showToast('Try Export JSON'); } };
   const dh = tray.querySelector('#trDownloadHtml');
-  if (dh) dh.onclick = () => {
-    const inc = !!tray.querySelector('#trDlIncludeData')?.checked;
-    downloadOfflineHtml(inc);
-  };
+  if (dh) dh.onclick = () => openDownloadModal(!!tray.querySelector('#trDlIncludeData')?.checked);
   const ej = tray.querySelector('#trExportJson'); if (ej) ej.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `planner-${state.profile.targetYear}-backup.json`; a.click(); };
   const ij = tray.querySelector('#trImportJson'); if (ij) ij.onclick = () => { const inp = document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange = () => { const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.profile)throw 0; state={...createDefaultState(),...d}; applyTheme(); saveState(); renderCurrentView(); renderTray(); showToast('Backup restored'); }catch{ showToast('Invalid JSON'); } }; r.readAsText(f); }; inp.click(); };
   const rl = tray.querySelector('#trResetLayout'); if (rl) rl.onclick = () => { state.layout = createDefaultLayout(); saveState(); if (ui.view==='today') renderToday(); renderTray(); showToast('Layout reset'); };
   const em = tray.querySelector('#trEditModeToggle'); if (em) em.onclick = () => { ui.editMode = !ui.editMode; if (ui.view!=='today') switchView('today'); else renderToday(); renderTray(); };
+}
+
+function openDownloadModal(defaultInclude = true) {
+  const qrSrc = state.leadCapture?.qrDataUrl || './assets/donate-qr.png';
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="card-title">${ICONS.sparkles} Download Your Offline Planner</span>
+      <button class="btn-ghost" data-close style="padding:2px 9px">×</button>
+    </div>
+    <div class="dl-grid">
+      <form id="dlLeadForm" style="display:flex;flex-direction:column;gap:9px">
+        <p style="font-size:11.5px;color:var(--text-soft);margin:0;line-height:1.45">
+          Enter your email to download the portable <strong>.html</strong> planner you can run offline on Mac or PC. We'll only use it for major updates &amp; templates.
+        </p>
+        <div class="form-field">
+          <label>Name (optional)</label>
+          <input id="dlNameInp" placeholder="Your name" value="${esc(state.profile.name || '')}">
+        </div>
+        <div class="form-field">
+          <label>Email address *</label>
+          <input id="dlEmailInp" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-field">
+          <label>Phone / Handle (optional)</label>
+          <input id="dlContactInp" placeholder="@instagram or +91 / phone">
+        </div>
+        <label class="sacred-toggle" style="font-size:11px;color:var(--text-soft)">
+          <input type="checkbox" id="dlIncStateChk" ${defaultInclude ? 'checked' : ''}>
+          Include my current layout, themes &amp; goals
+        </label>
+        <button type="submit" class="btn-accent" id="dlSubmitBtn" style="padding:9px 14px;font-size:12.5px">⬇ Download Planner (.html)</button>
+        <div style="font-size:9.5px;color:var(--text-muted)">${state.leadCapture?.webhookUrl ? 'Connected to live lead webhook.' : 'Tip: Add a Formspree/Google Sheet webhook in Studio → Settings to receive emails automatically.'}</div>
+      </form>
+
+      <div class="qr-card">
+        <div style="font-size:10px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;color:var(--accent-bright)">Support the Creator</div>
+        <div class="qr-frame" id="dlQrFrame">
+          <img src="${esc(qrSrc)}" alt="Donation QR Scanner" onerror="this.remove();document.getElementById('dlQrFrame').innerHTML='<div class=&quot;qr-placeholder&quot;><strong>QR Scanner Slot</strong><br><br>Upload your QR image in<br><strong>Studio → Settings</strong><br>or share it in chat to publish it live!</div>'">
+        </div>
+        <div style="font-size:11px;color:var(--text-soft);line-height:1.4">
+          Enjoying this planner? Scan to chip in any amount and support the effort! 🙏
+        </div>
+      </div>
+    </div>
+  `, (el, close) => {
+    document.getElementById('modalContent').classList.add('dl-modal');
+    const cleanClose = () => { document.getElementById('modalContent').classList.remove('dl-modal'); close(); };
+    el.querySelector('[data-close]').onclick = cleanClose;
+
+    el.querySelector('#dlLeadForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = el.querySelector('#dlEmailInp').value.trim();
+      const name = el.querySelector('#dlNameInp').value.trim();
+      const contact = el.querySelector('#dlContactInp').value.trim();
+      const inc = !!el.querySelector('#dlIncStateChk').checked;
+      if (!email || !email.includes('@')) { showToast('Please enter a valid email address'); return; }
+
+      const lead = { name, email, contact, date: new Date().toISOString(), theme: state.profile.theme };
+      try {
+        if (!Array.isArray(state.leads)) state.leads = [];
+        state.leads.push(lead);
+        const raw = JSON.parse(localStorage.getItem('planner_leads_v1') || '[]');
+        raw.push(lead);
+        localStorage.setItem('planner_leads_v1', JSON.stringify(raw));
+        saveState();
+      } catch {}
+
+      // If a Formspree / Google Sheet / Zapier webhook URL is set, POST lead live!
+      const hook = (state.leadCapture?.webhookUrl || '').trim();
+      if (hook) {
+        try {
+          fetch(hook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(lead),
+          }).catch(() => {});
+        } catch {}
+      }
+
+      cleanClose();
+      await downloadOfflineHtml(inc);
+    };
+  });
 }
 
 async function downloadOfflineHtml(includeState = true) {
@@ -8140,6 +8423,45 @@ function countTreeNodes(children) {
   return (children || []).reduce((acc, n) => acc + 1 + countTreeNodes(n.children), 0);
 }
 
+const MM_NODE_COLORS = ['', '#00648f', '#22c55e', '#f97316', '#e11d48', '#a855f7', '#eab308'];
+
+function pushMmUndo() {
+  ui.mmUndoStack.push(JSON.stringify(state.mindMaps));
+  if (ui.mmUndoStack.length > 25) ui.mmUndoStack.shift();
+}
+function popMmUndo() {
+  if (!ui.mmUndoStack.length) { showToast('Nothing to undo'); return; }
+  state.mindMaps = JSON.parse(ui.mmUndoStack.pop());
+  ui.selectedNodeId = null;
+  ui.editingNodeId = null;
+  saveState(); renderMaps();
+  showToast('Undid mind map change');
+}
+function exportMapsMarkdown() {
+  const dump = (nodes, depth = 1) => (nodes || []).map(n =>
+    `${'  '.repeat(depth)}- [${n.done?'x':' '}] ${n.text}\n${dump(n.children, depth + 1)}`
+  ).join('');
+  const md = state.mindMaps.map(m => `## ${m.title}\n${dump(m.children, 0)}`).join('\n');
+  if (navigator.clipboard) navigator.clipboard.writeText(md).then(() => showToast('Mind map outline copied (Markdown)!'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+  a.download = `mind-maps-${state.profile.targetYear}.md`;
+  a.click();
+}
+
+function getAllActiveScope() {
+  if (ui.activeMapId !== 'all') return state.mindMaps.find(m => m.id === ui.activeMapId) || null;
+  return state.mindMaps.find(m => m.id === ui.mmSelectedCatId) || null;
+}
+
+function findNodeAcrossAll(nodeId) {
+  for (const m of state.mindMaps) {
+    const f = findNode(m.children || [], nodeId, null);
+    if (f) return { ...f, map: m };
+  }
+  return null;
+}
+
 function renderMaps() {
   const shell = document.getElementById('mapsShell');
   const activeMap = ui.activeMapId === 'all' ? null : state.mindMaps.find(m => m.id === ui.activeMapId);
@@ -8150,82 +8472,146 @@ function renderMaps() {
     ${state.mindMaps.map(m => `
       <button class="map-pill ${ui.activeMapId === m.id ? 'active' : ''}" data-map-id="${esc(m.id)}">${esc(m.title)}</button>
     `).join('')}
-    <button class="map-pill" id="newMapBtn" style="border-style:dashed">+ New Map</button>
+    <button class="map-pill" id="newMapBtn" style="border-style:dashed">+ Add Map</button>
+    <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+      ${!activeMap ? `<button class="mini-pill ${ui.mmShowSubOnAll ? 'active' : ''}" id="mmToggleSubs" title="Show/hide goal branches right on All Maps">${ui.mmShowSubOnAll ? 'Branches: On' : 'Branches: Off'}</button>` : ''}
+      ${activeMap ? `<button class="mini-pill" id="mmRenameMapBtn" title="Rename this map">✎ Rename Map</button>` : ''}
+      ${activeMap ? `<button class="mini-pill" id="mmAddRootBranchBtn" style="color:var(--accent-bright);border-color:var(--accent)">+ Add Goal</button>` : ''}
+      <button class="mini-pill" id="mmUndoBtn" title="Undo last map edit">↶ Undo</button>
+      <button class="mini-pill" id="mmExportMdBtn" title="Export Markdown outline">↓ Export</button>
+    </div>
   `;
 
-  // Compute node & edge coordinates in stage-space (0,0 is center)
-  // Every node supports persistent custom x/y from dragging!
   let linesSvg = '';
   let nodesHtml = '';
-  const nodePositions = {}; // id -> {x, y, parentId, depth}
+  const nodePositions = {};
+
+  // Recursive layout helper so ANY nesting depth renders cleanly without overlap!
+  const countLeaves = (n) => {
+    if (n.collapsed || !n.children || !n.children.length) return 1;
+    return n.children.reduce((s, c) => s + countLeaves(c), 0);
+  };
+  const placeSubtree = (node, parentX, parentY, parentId, dir, depth, centerY) => {
+    const x = typeof node.x === 'number' ? node.x : Math.round(parentX + dir * (depth === 1 ? 230 : 215));
+    const y = typeof node.y === 'number' ? node.y : Math.round(centerY);
+    nodePositions[node.id] = { x, y, parentId, depth };
+    const mx = parentId === 'hub' ? parentX + (x - parentX) * 0.55 : (parentX + x) / 2;
+    const strokeCol = node.color || (depth === 1 ? 'rgba(var(--accent-rgb), 0.65)' : 'rgba(255,255,255,0.30)');
+    const strokeW = depth === 1 ? 1.8 : 1.3;
+    linesSvg += `<path data-edge-child="${esc(node.id)}" data-edge-parent="${esc(parentId)}" d="M ${1200 + parentX} ${800 + parentY} C ${1200 + mx} ${800 + parentY}, ${1200 + mx} ${800 + y}, ${1200 + x} ${800 + y}" fill="none" stroke="${strokeCol}" stroke-width="${strokeW}"/>`;
+    nodesHtml += renderBranchNode(node, x, y, depth);
+
+    if (!node.collapsed && node.children && node.children.length) {
+      const unitH = 44;
+      const totalUnits = node.children.reduce((s, c) => s + countLeaves(c), 0);
+      let cursor = y - (totalUnits * unitH) / 2;
+      node.children.forEach(kid => {
+        const u = countLeaves(kid);
+        const ky = cursor + (u * unitH) / 2;
+        placeSubtree(kid, x, y, node.id, dir, depth + 1, ky);
+        cursor += u * unitH;
+      });
+    }
+  };
 
   if (!activeMap) {
-    // ALL MAPS RADIAL OVERVIEW (draggable category nodes!)
     const owner = (state.profile.name || 'MY').toUpperCase();
     nodesHtml += `
-      <div class="mm-node mm-hub" style="left:0px;top:0px" data-pos-id="hub">
+      <div class="mm-node mm-hub" style="left:0px;top:0px" id="mmAllHubAdd" title="Click to add a new map/category">
         <div class="mm-hub-title">${esc(owner)}'S<br>${state.profile.targetYear}<br>FOCUS</div>
+        <div class="mm-hub-add-hint">+ add map</div>
       </div>`;
 
     const count = state.mindMaps.length;
-    const radius = 215;
+    const radius = ui.mmShowSubOnAll ? 255 : 215;
     state.mindMaps.forEach((m, i) => {
       const angle = (-Math.PI / 2) + (i * 2 * Math.PI / Math.max(1, count));
       const x = typeof m.ox === 'number' ? m.ox : Math.round(Math.cos(angle) * radius);
       const y = typeof m.oy === 'number' ? m.oy : Math.round(Math.sin(angle) * radius);
       nodePositions[m.id] = { x, y, parentId: 'hub', depth: 0 };
       const branches = countTreeNodes(m.children);
-      linesSvg += `<line data-edge-child="${esc(m.id)}" x1="1200" y1="800" x2="${1200 + x}" y2="${800 + y}" stroke="rgba(var(--accent-rgb), 0.55)" stroke-width="1.6" stroke-dasharray="5 5"/>`;
-      linesSvg += `<circle data-dot-child="${esc(m.id)}" cx="${1200 + x * 0.42}" cy="${800 + y * 0.42}" r="3" fill="var(--accent-bright)"/>`;
+      const selCat = ui.mmSelectedCatId === m.id && !ui.selectedNodeId;
+      linesSvg += `<line data-edge-child="${esc(m.id)}" x1="1200" y1="800" x2="${1200 + x}" y2="${800 + y}" stroke="rgba(var(--accent-rgb), 0.58)" stroke-width="1.8" stroke-dasharray="5 5"/>`;
       nodesHtml += `
-        <div class="mm-node mm-cat" style="left:${x}px;top:${y}px" data-drag-cat="${esc(m.id)}" data-open-map="${esc(m.id)}">
+        <div class="mm-node mm-cat ${selCat ? 'selected' : ''}" style="left:${x}px;top:${y}px" data-drag-cat="${esc(m.id)}">
           <div class="mm-cat-title">${esc(m.title)}</div>
-          <div class="mm-cat-sub">${branches ? `${branches} branch${branches===1?'':'es'}` : 'Click to start'}</div>
+          <div class="mm-cat-sub">${branches ? `${branches} node${branches===1?'':'s'}` : 'Click to edit'}</div>
+          <button class="mm-node-add-sub" data-cat-add-sub="${esc(m.id)}" title="Add goal inside ${esc(m.title)}" style="position:absolute;bottom:-8px;right:calc(50% - 8px)">+</button>
         </div>`;
+
+      // Show editable top-level branches right around each category on All Maps!
+      if (ui.mmShowSubOnAll && m.children && m.children.length) {
+        const dir = x >= 0 ? 1 : -1;
+        const spread = 42;
+        const startY = y - ((m.children.length - 1) * spread) / 2;
+        m.children.slice(0, 6).forEach((kid, ki) => {
+          const kx = typeof kid.x === 'number' ? kid.x : Math.round(x + dir * 190);
+          const ky = typeof kid.y === 'number' ? kid.y : Math.round(startY + ki * spread);
+          nodePositions[kid.id] = { x: kx, y: ky, parentId: m.id, depth: 1 };
+          const mx = (x + kx) / 2;
+          linesSvg += `<path data-edge-child="${esc(kid.id)}" data-edge-parent="${esc(m.id)}" d="M ${1200 + x} ${800 + y} C ${1200 + mx} ${800 + y}, ${1200 + mx} ${800 + ky}, ${1200 + kx} ${800 + ky}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>`;
+          nodesHtml += renderBranchNode(kid, kx, ky, 1);
+        });
+      }
     });
   } else {
-    // FOCUSED MIND MAP (draggable branch & sub-branch nodes!)
     const branches = activeMap.children || [];
     const totalCount = countTreeNodes(branches);
     nodesHtml += `
-      <div class="mm-node mm-hub" style="left:0px;top:0px" id="mmHubClick" title="Click to add a branch">
+      <div class="mm-node mm-hub" style="left:0px;top:0px" id="mmHubClick" title="Click to add a goal branch">
         <div class="mm-hub-title">${esc(activeMap.title)}</div>
-        <div class="mm-hub-sub">${totalCount} branch${totalCount===1?'':'es'}</div>
+        <div class="mm-hub-sub">${totalCount} node${totalCount===1?'':'s'}</div>
+        <div class="mm-hub-add-hint">+ add goal</div>
       </div>`;
 
     const lefts = [], rights = [];
     branches.forEach((b, i) => (i % 2 === 0 ? lefts : rights).push(b));
+    const unitH = 48;
 
-    const drawSide = (arr, dir) => {
-      const spacing = 74;
-      const startY = -((arr.length - 1) * spacing) / 2;
-      arr.forEach((node, i) => {
-        const autoX1 = dir * 190;
-        const autoY1 = startY + i * spacing;
-        const x1 = typeof node.x === 'number' ? node.x : autoX1;
-        const y1 = typeof node.y === 'number' ? node.y : autoY1;
-        nodePositions[node.id] = { x: x1, y: y1, parentId: 'hub', depth: 1 };
-        const cx = x1 * 0.55;
-        linesSvg += `<path data-edge-child="${esc(node.id)}" data-edge-parent="hub" d="M 1200 800 C ${1200 + cx} 800, ${1200 + cx} ${800 + y1}, ${1200 + x1} ${800 + y1}" fill="none" stroke="rgba(var(--accent-rgb), 0.62)" stroke-width="1.8"/>`;
-        nodesHtml += renderBranchNode(node, x1, y1, 1);
-
-        const kids = node.children || [];
-        const kSpace = 44;
-        const kStartY = y1 - ((kids.length - 1) * kSpace) / 2;
-        kids.forEach((k, ki) => {
-          const autoX2 = x1 + dir * 170;
-          const autoY2 = kStartY + ki * kSpace;
-          const x2 = typeof k.x === 'number' ? k.x : autoX2;
-          const y2 = typeof k.y === 'number' ? k.y : autoY2;
-          nodePositions[k.id] = { x: x2, y: y2, parentId: node.id, depth: 2 };
-          const midX = (x1 + x2) / 2;
-          linesSvg += `<path data-edge-child="${esc(k.id)}" data-edge-parent="${esc(node.id)}" d="M ${1200 + x1} ${800 + y1} C ${1200 + midX} ${800 + y1}, ${1200 + midX} ${800 + y2}, ${1200 + x2} ${800 + y2}" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.35"/>`;
-          nodesHtml += renderBranchNode(k, x2, y2, 2);
-        });
+    const layoutSide = (arr, dir) => {
+      const totalUnits = arr.reduce((s, n) => s + countLeaves(n), 0);
+      let cursor = -(totalUnits * unitH) / 2;
+      arr.forEach(node => {
+        const u = countLeaves(node);
+        const cy = cursor + (u * unitH) / 2;
+        placeSubtree(node, 0, 0, 'hub', dir, 1, cy);
+        cursor += u * unitH;
       });
     };
-    drawSide(lefts, -1);
-    drawSide(rights, 1);
+    layoutSide(lefts, -1);
+    layoutSide(rights, 1);
+  }
+
+  // Contextual Floating Action Bar for selected node or category!
+  let actionBarHtml = '';
+  if (ui.selectedNodeId) {
+    const f = findNodeAcrossAll(ui.selectedNodeId);
+    if (f) {
+      actionBarHtml = `
+        <div class="mm-action-bar">
+          <span class="mm-sel-badge" title="${esc(f.node.text)}">${esc(f.node.text)}</span>
+          <button class="mm-mini-act primary" data-mm-act="add-sub">+ Sub-node</button>
+          <button class="mm-mini-act" data-mm-act="add-sib">+ Sibling</button>
+          <button class="mm-mini-act" data-mm-act="rename">✎ Rename</button>
+          <button class="mm-mini-act" data-mm-act="toggle-done">${f.node.done ? 'Undo done' : '✓ Done'}</button>
+          <div style="display:flex;gap:3px;align-items:center;padding:0 3px">
+            ${MM_NODE_COLORS.map(c => `<button class="mm-color-dot" data-mm-color="${c}" title="${c||'Default'}" style="background:${c||'rgba(255,255,255,0.16)'}"></button>`).join('')}
+          </div>
+          <button class="mm-mini-act danger" data-mm-act="delete">Delete</button>
+        </div>`;
+    }
+  } else if (!activeMap && ui.mmSelectedCatId) {
+    const cat = state.mindMaps.find(m => m.id === ui.mmSelectedCatId);
+    if (cat) {
+      actionBarHtml = `
+        <div class="mm-action-bar">
+          <span class="mm-sel-badge">${esc(cat.title)}</span>
+          <button class="mm-mini-act primary" data-mm-cat-act="open">Open Map →</button>
+          <button class="mm-mini-act" data-mm-cat-act="add-sub">+ Add Goal</button>
+          <button class="mm-mini-act" data-mm-cat-act="rename">✎ Rename</button>
+          <button class="mm-mini-act danger" data-mm-cat-act="delete">Delete Map</button>
+        </div>`;
+    }
   }
 
   shell.innerHTML = `
@@ -8237,10 +8623,11 @@ function renderMaps() {
           ${nodesHtml}
         </div>
       </div>
+      ${actionBarHtml}
       <div class="maps-footer">
-        <div class="maps-hint"><strong>Drag any node</strong> to reposition. Click a branch: <strong>Enter</strong> adds sibling, <strong>Tab</strong> adds sub-goal, <strong>double-click</strong> renames. Drag canvas to pan, scroll to zoom.</div>
+        <div class="maps-hint">Click any node for edit controls (<strong>+ Sub-node</strong>, <strong>+ Sibling</strong>, <strong>Rename</strong>, <strong>Color</strong>, <strong>Delete</strong>). Drag nodes or pan canvas. Scroll to zoom.</div>
         <div class="maps-zoom">
-          <button id="mmResetLayout" title="Reset nodes to radial symmetry">reset</button>
+          <button id="mmResetLayout" title="Reset nodes to auto layout">reset</button>
           <button id="mmZoomOut">−</button>
           <button id="mmZoomFit">fit</button>
           <button id="mmZoomIn">+</button>
@@ -8250,28 +8637,128 @@ function renderMaps() {
   `;
 
   bindMapEvents(activeMap, nodePositions);
+  if (ui.mmNeedsFit) {
+    ui.mmNeedsFit = false;
+    applyMapAutoFit();
+  }
+}
+
+function applyMapAutoFit() {
+  const vp = document.getElementById('mapsViewport');
+  const stage = document.getElementById('mapsStage');
+  if (!vp || !stage) return;
+  const nodes = stage.querySelectorAll('.mm-node');
+  if (!nodes.length) return;
+  // Reset transform temporarily to measure true unscaled node offsets/sizes
+  const prevT = stage.style.transform;
+  stage.style.transform = 'translate(0px, 0px) scale(1)';
+  const vpRect = vp.getBoundingClientRect();
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  nodes.forEach(n => {
+    const r = n.getBoundingClientRect();
+    const x1 = r.left - vpRect.left;
+    const y1 = r.top - vpRect.top;
+    const x2 = x1 + r.width;
+    const y2 = y1 + r.height;
+    if (x1 < minX) minX = x1;
+    if (y1 < minY) minY = y1;
+    if (x2 > maxX) maxX = x2;
+    if (y2 > maxY) maxY = y2;
+  });
+  const bw = Math.max(100, maxX - minX);
+  const bh = Math.max(100, maxY - minY);
+  const padX = 48, padTop = 82, padBot = 58;
+  const availW = Math.max(200, vpRect.width - padX * 2);
+  const availH = Math.max(200, vpRect.height - padTop - padBot);
+  const zoom = Math.max(0.42, Math.min(1.05, +(Math.min(availW / bw, availH / bh)).toFixed(2)));
+  const contentCx = (minX + maxX) / 2;
+  const contentCy = (minY + maxY) / 2;
+  const vpCx = vpRect.width / 2;
+  const vpCy = padTop + availH / 2;
+  ui.mapZoom = zoom;
+  // Adjust around stage center (vpRect.width/2, vpRect.height/2)
+  const scx = vpRect.width / 2;
+  const scy = vpRect.height / 2;
+  ui.mapPanX = Math.round(vpCx - scx - (contentCx - scx) * zoom);
+  ui.mapPanY = Math.round(vpCy - scy - (contentCy - scy) * zoom);
+  if (Number.isFinite(ui.mapPanX) && Number.isFinite(ui.mapPanY)) {
+    stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
+  } else {
+    stage.style.transform = prevT;
+  }
 }
 
 function renderBranchNode(node, x, y, depth) {
   const sel = ui.selectedNodeId === node.id;
   const editing = ui.editingNodeId === node.id;
+  const hasKids = node.children && node.children.length > 0;
+  const tintStyle = node.color ? `--mm-tint:${node.color};` : '';
   return `
-    <div class="mm-node mm-branch depth-${depth} ${sel ? 'selected' : ''} ${node.done ? 'done' : ''}"
-         style="left:${x}px;top:${y}px"
+    <div class="mm-node mm-branch depth-${Math.min(2, depth)} ${sel ? 'selected' : ''} ${node.done ? 'done' : ''} ${node.color ? 'custom-tint' : ''}"
+         style="left:${x}px;top:${y}px;${tintStyle}"
          data-node-id="${esc(node.id)}">
-      <span class="mm-check" data-check-node="${esc(node.id)}">${node.done ? `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>` : ''}</span>
+      <span class="mm-check" data-check-node="${esc(node.id)}" title="Mark complete">${node.done ? `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>` : ''}</span>
       ${editing
         ? `<input class="mm-edit-input" id="mmEditInput" value="${esc(node.text)}">`
         : `<span class="mm-lbl">${esc(node.text)}</span>`}
-      <span class="mm-del" data-del-node="${esc(node.id)}" title="Delete">×</span>
+      ${hasKids && !editing ? `<button class="mm-collapse-btn" data-collapse-node="${esc(node.id)}" title="${node.collapsed?'Expand':'Collapse'}">${node.collapsed ? `+${node.children.length}` : '−'}</button>` : ''}
+      ${!editing ? `<button class="mm-node-add-sub" data-quick-sub="${esc(node.id)}" title="Add sub-node">+</button>` : ''}
+      ${!editing ? `<span class="mm-del" data-del-node="${esc(node.id)}" title="Delete">×</span>` : ''}
     </div>`;
+}
+
+function openNewMapModal() {
+  openModal(`
+    <h3 class="display" style="font-size:26px;margin:0 0 12px">NEW MIND MAP</h3>
+    <input class="modal-title-input" id="newMapTitle" placeholder="e.g. CREATIVE PROJECTS" autofocus>
+    <div class="modal-actions">
+      <button class="btn-ghost" data-close>Cancel</button>
+      <button class="btn-accent" id="createMapBtn">Create</button>
+    </div>`, (el, close) => {
+      el.querySelector('[data-close]').onclick = close;
+      const submit = () => {
+        const v = el.querySelector('#newMapTitle').value.trim();
+        if (!v) return;
+        pushMmUndo();
+        const m = { id: uid('map'), title: v.toUpperCase(), children: [] };
+        state.mindMaps.push(m);
+        ui.activeMapId = m.id;
+        ui.selectedNodeId = null;
+        ui.mmSelectedCatId = null;
+        ui.mmNeedsFit = true;
+        saveState(); close(); renderMaps();
+      };
+      el.querySelector('#createMapBtn').onclick = submit;
+      el.querySelector('#newMapTitle').onkeydown = e => { if (e.key === 'Enter') submit(); };
+  });
+}
+
+function openRenameMapModal(mapObj) {
+  if (!mapObj) return;
+  openModal(`
+    <h3 class="display" style="font-size:26px;margin:0 0 12px">RENAME MAP</h3>
+    <input class="modal-title-input" id="renMapTitle" value="${esc(mapObj.title)}" autofocus>
+    <div class="modal-actions">
+      <button class="btn-ghost" data-close>Cancel</button>
+      <button class="btn-accent" id="saveRenMapBtn">Save</button>
+    </div>`, (el, close) => {
+      el.querySelector('[data-close]').onclick = close;
+      const submit = () => {
+        const v = el.querySelector('#renMapTitle').value.trim();
+        if (!v) return;
+        pushMmUndo();
+        mapObj.title = v.toUpperCase();
+        saveState(); close(); renderMaps();
+      };
+      el.querySelector('#saveRenMapBtn').onclick = submit;
+      el.querySelector('#renMapTitle').onkeydown = e => { if (e.key === 'Enter') submit(); };
+  });
 }
 
 function bindMapEvents(activeMap, nodePositions = {}) {
   const stage = document.getElementById('mapsStage');
   const vp = document.getElementById('mapsViewport');
 
-  // Helper to refresh SVG lines live during node drag!
   const updateEdge = (childId) => {
     const pos = nodePositions[childId];
     if (!pos) return;
@@ -8280,11 +8767,6 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     if (edgeEl.tagName.toLowerCase() === 'line') {
       edgeEl.setAttribute('x2', 1200 + pos.x);
       edgeEl.setAttribute('y2', 800 + pos.y);
-      const dotEl = stage.querySelector(`[data-dot-child="${CSS.escape(childId)}"]`);
-      if (dotEl) {
-        dotEl.setAttribute('cx', 1200 + pos.x * 0.42);
-        dotEl.setAttribute('cy', 800 + pos.y * 0.42);
-      }
     } else {
       const parentPos = pos.parentId === 'hub' ? { x: 0, y: 0 } : nodePositions[pos.parentId];
       if (!parentPos) return;
@@ -8295,186 +8777,255 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     }
   };
 
-  // Subnav map switching
   document.querySelectorAll('[data-map-id]').forEach(btn => {
     btn.onclick = () => {
       ui.activeMapId = btn.dataset.mapId;
-      ui.selectedNodeId = null;
-      ui.editingNodeId = null;
-      ui.mapPanX = 0; ui.mapPanY = 0; ui.mapZoom = 1;
+      ui.selectedNodeId = null; ui.editingNodeId = null; ui.mmSelectedCatId = null;
+      ui.mmNeedsFit = true;
       renderMaps();
     };
   });
 
-  // New Map modal
-  document.getElementById('newMapBtn').onclick = () => {
-    openModal(`
-      <h3 class="display" style="font-size:26px;margin:0 0 12px">NEW MIND MAP</h3>
-      <input class="modal-title-input" id="newMapTitle" placeholder="e.g. CREATIVE PROJECTS" autofocus>
-      <div class="modal-actions">
-        <button class="btn-ghost" data-close>Cancel</button>
-        <button class="btn-accent" id="createMapBtn">Create</button>
-      </div>`, (el, close) => {
-        el.querySelector('[data-close]').onclick = close;
-        const submit = () => {
-          const v = el.querySelector('#newMapTitle').value.trim();
-          if (!v) return;
-          const m = { id: uid('map'), title: v.toUpperCase(), children: [] };
-          state.mindMaps.push(m);
-          ui.activeMapId = m.id;
-          ui.mapPanX = 0; ui.mapPanY = 0; ui.mapZoom = 1;
-          saveState(); close(); renderMaps();
-        };
-        el.querySelector('#createMapBtn').onclick = submit;
-        el.querySelector('#newMapTitle').onkeydown = e => { if (e.key === 'Enter') submit(); };
-    });
+  document.getElementById('newMapBtn').onclick = openNewMapModal;
+  const mmUndo = document.getElementById('mmUndoBtn'); if (mmUndo) mmUndo.onclick = popMmUndo;
+  const mmExp = document.getElementById('mmExportMdBtn'); if (mmExp) mmExp.onclick = exportMapsMarkdown;
+  const mmSubs = document.getElementById('mmToggleSubs'); if (mmSubs) mmSubs.onclick = () => { ui.mmShowSubOnAll = !ui.mmShowSubOnAll; ui.mmNeedsFit = true; renderMaps(); };
+  const mmRen = document.getElementById('mmRenameMapBtn'); if (mmRen && activeMap) mmRen.onclick = () => openRenameMapModal(activeMap);
+  const mmAddRoot = document.getElementById('mmAddRootBranchBtn');
+  if (mmAddRoot && activeMap) mmAddRoot.onclick = () => {
+    pushMmUndo();
+    const n = { id: uid('mm'), text: 'New goal', done: false, children: [] };
+    activeMap.children.push(n);
+    ui.selectedNodeId = n.id; ui.editingNodeId = n.id;
+    saveState(); renderMaps();
   };
 
-  // DRAGGABLE Overview Category Nodes (drag moves, short click opens map!)
+  // All Maps central hub adds new category map
+  const allHub = document.getElementById('mmAllHubAdd');
+  if (allHub) allHub.onclick = openNewMapModal;
+
+  // Focused Map central hub adds new goal branch
+  const hub = document.getElementById('mmHubClick');
+  if (hub && activeMap) hub.onclick = () => {
+    pushMmUndo();
+    const n = { id: uid('mm'), text: 'New goal', done: false, children: [] };
+    activeMap.children.push(n);
+    ui.selectedNodeId = n.id; ui.editingNodeId = n.id;
+    saveState(); renderMaps();
+  };
+
+  // Quick '+' inside category circle on All Maps
+  document.querySelectorAll('[data-cat-add-sub]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const m = state.mindMaps.find(x => x.id === btn.dataset.catAddSub);
+      if (!m) return;
+      pushMmUndo();
+      if (!m.children) m.children = [];
+      const n = { id: uid('mm'), text: 'New goal', done: false, children: [] };
+      m.children.push(n);
+      ui.mmShowSubOnAll = true;
+      ui.selectedNodeId = n.id; ui.editingNodeId = n.id; ui.mmSelectedCatId = null;
+      saveState(); renderMaps();
+    };
+  });
+
+  // Draggable category nodes (single click selects & shows action bar; double-click opens full map!)
   document.querySelectorAll('[data-drag-cat]').forEach(el => {
     const mapId = el.dataset.dragCat;
     const mapObj = state.mindMaps.find(m => m.id === mapId);
     if (!mapObj) return;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.target.closest('[data-cat-add-sub]')) return;
       e.stopPropagation();
       const startX = e.clientX, startY = e.clientY;
       const startPos = { ...(nodePositions[mapId] || { x: 0, y: 0 }) };
       let moved = false;
       el.setPointerCapture(e.pointerId);
-
       const onMove = (me) => {
         const dx = (me.clientX - startX) / ui.mapZoom;
         const dy = (me.clientY - startY) / ui.mapZoom;
         if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 5) return;
         moved = true;
         el.classList.add('mm-dragging');
-        const nx = Math.round(startPos.x + dx);
-        const ny = Math.round(startPos.y + dy);
-        el.style.left = `${nx}px`;
-        el.style.top = `${ny}px`;
-        nodePositions[mapId].x = nx;
-        nodePositions[mapId].y = ny;
+        const nx = Math.round(startPos.x + dx), ny = Math.round(startPos.y + dy);
+        el.style.left = `${nx}px`; el.style.top = `${ny}px`;
+        nodePositions[mapId].x = nx; nodePositions[mapId].y = ny;
         mapObj.ox = nx; mapObj.oy = ny;
         updateEdge(mapId);
+        (mapObj.children || []).forEach(k => updateEdge(k.id));
       };
       const onUp = () => {
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerup', onUp);
         el.removeEventListener('pointercancel', onUp);
         el.classList.remove('mm-dragging');
-        if (moved) {
-          saveState();
-        } else {
-          ui.activeMapId = mapId;
-          ui.mapPanX = 0; ui.mapPanY = 0; ui.mapZoom = 1;
-          renderMaps();
-        }
+        if (moved) saveState();
+        else { ui.mmSelectedCatId = mapId; ui.selectedNodeId = null; renderMaps(); }
       };
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerup', onUp);
       el.addEventListener('pointercancel', onUp);
     });
+    el.ondblclick = (e) => {
+      e.stopPropagation();
+      ui.activeMapId = mapId; ui.mmSelectedCatId = null; ui.selectedNodeId = null;
+      ui.mmNeedsFit = true;
+      renderMaps();
+    };
   });
 
-  // Hub click -> add root branch
-  const hub = document.getElementById('mmHubClick');
-  if (hub && activeMap) {
-    hub.onclick = () => {
-      const n = { id: uid('mm'), text: 'New goal', done: false, children: [] };
-      activeMap.children.push(n);
-      ui.selectedNodeId = n.id;
-      ui.editingNodeId = n.id;
-      saveState(); renderMaps();
-    };
-  }
-
-  // Branch check & delete buttons
+  // Check / collapse / quick add sub-node / delete on branch nodes
   document.querySelectorAll('[data-check-node]').forEach(chk => {
     chk.addEventListener('pointerdown', e => e.stopPropagation());
     chk.onclick = (e) => {
       e.stopPropagation();
-      if (!activeMap) return;
-      const found = findNode(activeMap.children, chk.dataset.checkNode);
-      if (found) { found.node.done = !found.node.done; saveState(); renderMaps(); }
+      const f = findNodeAcrossAll(chk.dataset.checkNode);
+      if (f) { pushMmUndo(); f.node.done = !f.node.done; saveState(); renderMaps(); }
+    };
+  });
+  document.querySelectorAll('[data-collapse-node]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const f = findNodeAcrossAll(btn.dataset.collapseNode);
+      if (f) { f.node.collapsed = !f.node.collapsed; saveState(); renderMaps(); }
+    };
+  });
+  document.querySelectorAll('[data-quick-sub]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const f = findNodeAcrossAll(btn.dataset.quickSub);
+      if (!f) return;
+      pushMmUndo();
+      if (!f.node.children) f.node.children = [];
+      f.node.collapsed = false;
+      const child = { id: uid('mm'), text: 'Sub-goal', done: false, children: [] };
+      f.node.children.push(child);
+      if (ui.activeMapId === 'all') ui.activeMapId = f.map.id;
+      ui.selectedNodeId = child.id; ui.editingNodeId = child.id;
+      saveState(); renderMaps();
     };
   });
   document.querySelectorAll('[data-del-node]').forEach(del => {
     del.addEventListener('pointerdown', e => e.stopPropagation());
     del.onclick = (e) => {
       e.stopPropagation();
-      if (!activeMap) return;
-      const found = findNode(activeMap.children, del.dataset.delNode);
-      if (found) { found.list.splice(found.idx, 1); ui.selectedNodeId = null; saveState(); renderMaps(); }
+      const f = findNodeAcrossAll(del.dataset.delNode);
+      if (f) { pushMmUndo(); f.list.splice(f.idx, 1); ui.selectedNodeId = null; saveState(); renderMaps(); }
     };
   });
 
-  // DRAGGABLE Branch & Sub-Branch Nodes!
+  // Draggable branch & sub-branch nodes
   document.querySelectorAll('[data-node-id]').forEach(el => {
     const nid = el.dataset.nodeId;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('input') || e.target.closest('[data-check-node]') || e.target.closest('[data-del-node]')) return;
-      if (!activeMap) return;
-      const found = findNode(activeMap.children, nid);
+      if (e.button !== 0 || e.target.closest('input') || e.target.closest('[data-check-node]') || e.target.closest('[data-del-node]') || e.target.closest('[data-quick-sub]') || e.target.closest('[data-collapse-node]')) return;
+      const found = findNodeAcrossAll(nid);
       if (!found) return;
       e.stopPropagation();
-
       const startX = e.clientX, startY = e.clientY;
       const startPos = { ...(nodePositions[nid] || { x: 0, y: 0 }) };
       let moved = false;
       el.setPointerCapture(e.pointerId);
-
       const onMove = (me) => {
         const dx = (me.clientX - startX) / ui.mapZoom;
         const dy = (me.clientY - startY) / ui.mapZoom;
         if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 5) return;
         moved = true;
         el.classList.add('mm-dragging');
-        const nx = Math.round(startPos.x + dx);
-        const ny = Math.round(startPos.y + dy);
-        el.style.left = `${nx}px`;
-        el.style.top = `${ny}px`;
-        nodePositions[nid].x = nx;
-        nodePositions[nid].y = ny;
-        found.node.x = nx;
-        found.node.y = ny;
+        const nx = Math.round(startPos.x + dx), ny = Math.round(startPos.y + dy);
+        el.style.left = `${nx}px`; el.style.top = `${ny}px`;
+        nodePositions[nid].x = nx; nodePositions[nid].y = ny;
+        found.node.x = nx; found.node.y = ny;
         updateEdge(nid);
-        // Also update any child edges connected to this dragged node!
         (found.node.children || []).forEach(k => updateEdge(k.id));
       };
-
       const onUp = () => {
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerup', onUp);
         el.removeEventListener('pointercancel', onUp);
         el.classList.remove('mm-dragging');
-        if (moved) {
-          saveState();
-        } else {
-          ui.selectedNodeId = nid;
-          renderMaps();
-        }
+        if (moved) saveState();
+        else { ui.selectedNodeId = nid; ui.mmSelectedCatId = null; renderMaps(); }
       };
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerup', onUp);
       el.addEventListener('pointercancel', onUp);
     });
-
     el.ondblclick = (e) => {
       e.stopPropagation();
-      ui.selectedNodeId = nid;
-      ui.editingNodeId = nid;
-      renderMaps();
+      ui.selectedNodeId = nid; ui.editingNodeId = nid; renderMaps();
+    };
+  });
+
+  // Floating Action Bar handlers (works on BOTH All Maps and Focused Map!)
+  document.querySelectorAll('[data-mm-act]').forEach(btn => {
+    btn.onclick = () => {
+      const f = findNodeAcrossAll(ui.selectedNodeId); if (!f) return;
+      const a = btn.dataset.mmAct;
+      if (a === 'add-sub') {
+        pushMmUndo();
+        if (!f.node.children) f.node.children = [];
+        f.node.collapsed = false;
+        const child = { id: uid('mm'), text: 'Sub-goal', done: false, children: [] };
+        f.node.children.push(child);
+        if (ui.activeMapId === 'all') ui.activeMapId = f.map.id;
+        ui.selectedNodeId = child.id; ui.editingNodeId = child.id;
+        saveState(); renderMaps();
+      } else if (a === 'add-sib') {
+        pushMmUndo();
+        const sib = { id: uid('mm'), text: 'New branch', done: false, children: [] };
+        f.list.splice(f.idx + 1, 0, sib);
+        ui.selectedNodeId = sib.id; ui.editingNodeId = sib.id;
+        saveState(); renderMaps();
+      } else if (a === 'rename') {
+        ui.editingNodeId = f.node.id; renderMaps();
+      } else if (a === 'toggle-done') {
+        pushMmUndo(); f.node.done = !f.node.done; saveState(); renderMaps();
+      } else if (a === 'delete') {
+        pushMmUndo(); f.list.splice(f.idx, 1); ui.selectedNodeId = null; saveState(); renderMaps();
+      }
+    };
+  });
+  document.querySelectorAll('[data-mm-color]').forEach(dot => {
+    dot.onclick = () => {
+      const f = findNodeAcrossAll(ui.selectedNodeId); if (!f) return;
+      pushMmUndo(); f.node.color = dot.dataset.mmColor || ''; saveState(); renderMaps();
+    };
+  });
+  document.querySelectorAll('[data-mm-cat-act]').forEach(btn => {
+    btn.onclick = () => {
+      const cat = state.mindMaps.find(m => m.id === ui.mmSelectedCatId); if (!cat) return;
+      const a = btn.dataset.mmCatAct;
+      if (a === 'open') { ui.activeMapId = cat.id; ui.mmSelectedCatId = null; ui.mmNeedsFit = true; renderMaps(); }
+      else if (a === 'add-sub') {
+        pushMmUndo();
+        if (!cat.children) cat.children = [];
+        const n = { id: uid('mm'), text: 'New goal', done: false, children: [] };
+        cat.children.push(n);
+        ui.mmShowSubOnAll = true;
+        ui.selectedNodeId = n.id; ui.editingNodeId = n.id; ui.mmSelectedCatId = null;
+        saveState(); renderMaps();
+      } else if (a === 'rename') openRenameMapModal(cat);
+      else if (a === 'delete') {
+        if (state.mindMaps.length <= 1) { showToast('Keep at least one map'); return; }
+        pushMmUndo();
+        state.mindMaps = state.mindMaps.filter(m => m.id !== cat.id);
+        ui.mmSelectedCatId = null; saveState(); renderMaps();
+        showToast(`Deleted "${cat.title}"`);
+      }
     };
   });
 
   // Active inline edit input
   const editInp = document.getElementById('mmEditInput');
-  if (editInp && activeMap) {
-    editInp.focus();
-    editInp.select();
+  if (editInp) {
+    editInp.focus(); editInp.select();
     const commit = () => {
-      const found = findNode(activeMap.children, ui.editingNodeId);
+      const found = findNodeAcrossAll(ui.editingNodeId);
       if (found) found.node.text = editInp.value.trim() || found.node.text;
       ui.editingNodeId = null;
       saveState(); renderMaps();
@@ -8489,7 +9040,7 @@ function bindMapEvents(activeMap, nodePositions = {}) {
   // Pan & Zoom canvas background
   let panning = false, sx = 0, sy = 0, ox = 0, oy = 0;
   vp.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.mm-node')) return;
+    if (e.target.closest('.mm-node') || e.target.closest('.mm-action-bar')) return;
     panning = true; sx = e.clientX; sy = e.clientY; ox = ui.mapPanX; oy = ui.mapPanY;
     vp.classList.add('panning');
     vp.setPointerCapture(e.pointerId);
@@ -8505,25 +9056,22 @@ function bindMapEvents(activeMap, nodePositions = {}) {
   vp.addEventListener('pointercancel', endPan);
   vp.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.91;
-    ui.mapZoom = Math.max(0.45, Math.min(2.2, +(ui.mapZoom * factor).toFixed(2)));
+    ui.mapZoom = Math.max(0.42, Math.min(2.2, +(ui.mapZoom * (e.deltaY < 0 ? 1.1 : 0.91)).toFixed(2)));
     stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
   }, { passive: false });
 
   document.getElementById('mmResetLayout').onclick = () => {
-    if (!activeMap) {
-      state.mindMaps.forEach(m => { delete m.ox; delete m.oy; });
-    } else {
-      const clearXY = (arr) => (arr || []).forEach(n => { delete n.x; delete n.y; clearXY(n.children); });
-      clearXY(activeMap.children);
-    }
-    ui.mapPanX = 0; ui.mapPanY = 0; ui.mapZoom = 1;
+    pushMmUndo();
+    const clearXY = (arr) => (arr || []).forEach(n => { delete n.x; delete n.y; clearXY(n.children); });
+    if (!activeMap) { state.mindMaps.forEach(m => { delete m.ox; delete m.oy; clearXY(m.children); }); }
+    else { clearXY(activeMap.children); }
+    ui.mmNeedsFit = true;
     saveState(); renderMaps();
-    showToast('Layout reset to radial symmetry');
+    showToast('Layout reset cleanly');
   };
   document.getElementById('mmZoomIn').onclick = () => { ui.mapZoom = Math.min(2.2, +(ui.mapZoom * 1.16).toFixed(2)); stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`; };
-  document.getElementById('mmZoomOut').onclick = () => { ui.mapZoom = Math.max(0.45, +(ui.mapZoom * 0.86).toFixed(2)); stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`; };
-  document.getElementById('mmZoomFit').onclick = () => { ui.mapPanX = 0; ui.mapPanY = 0; ui.mapZoom = 1; stage.style.transform = `translate(0px, 0px) scale(1)`; };
+  document.getElementById('mmZoomOut').onclick = () => { ui.mapZoom = Math.max(0.42, +(ui.mapZoom * 0.86).toFixed(2)); stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`; };
+  document.getElementById('mmZoomFit').onclick = () => applyMapAutoFit();
 }
 
 // Global keyboard shortcuts for Mind Maps (Enter sibling / Tab child / Delete)
@@ -8694,6 +9242,7 @@ function renderNotes() {
    VIEW 5: ME (AI Prompt, Themes, Life Balance Wheel & 365-Day Grid)
    ========================================================= */
 const THEMES = [
+  { id: 'ocean',   label: 'Ocean',   color: '#00648f' },
   { id: 'emerald', label: 'Emerald', color: '#3be07e' },
   { id: 'amber',   label: 'Amber',   color: '#f97316' },
   { id: 'cyan',    label: 'Cyan',    color: '#22d3ee' },
@@ -9206,7 +9755,7 @@ function bindMeEvents() {
   };
 
   // Export JSON backup
-  document.getElementById('downloadHtmlMeBtn').onclick = () => downloadOfflineHtml(true);
+  document.getElementById('downloadHtmlMeBtn').onclick = () => openDownloadModal(true);
   document.getElementById('exportJsonBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
