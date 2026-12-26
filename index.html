@@ -7117,7 +7117,7 @@ function renderTray() {
         <button class="btn-accent" id="trDownloadHtml" style="width:100%;font-size:11.5px;padding:7px 12px">⬇ Download Offline HTML</button>
         <label class="sacred-toggle" style="font-size:10px;color:var(--text-muted)"><input type="checkbox" id="trDlIncludeData" checked> Include my saved layout, themes &amp; goals</label>
         <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">One portable <code>.html</code> file users can open locally in any browser on Mac or PC (works offline; custom deity portraits stay in <code>assets/deities/</code> when hosted).</div>
-        <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">No database keys or payment QR codes are stored in the client HTML. Download emails submit securely to <code>/api/lead</code> (server-side Supabase once connected).</div>
+        <div style="font-size:9.5px;color:var(--text-muted);line-height:1.35">No API keys, passwords, or payment QR codes are stored in the client HTML. Download emails submit securely to a locked-down Supabase Edge Function (RLS enabled).</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
           <button class="btn-ghost" id="trExportLeads" style="font-size:10.5px;padding:5px 10px">Leads CSV (${(state.leads||[]).length})</button>
           <button class="btn-ghost" id="trShareLink" style="font-size:10.5px;padding:5px 10px">Share link</button>
@@ -7382,16 +7382,23 @@ function openDownloadModal(defaultInclude = true) {
         saveState();
       } catch {}
 
-      // Safe same-origin server endpoint (credentials stay strictly in Vercel env vars)
+      // Locked-down Supabase Edge Function (zero API keys in client HTML; strict Origin, RLS, rate limit)
       try {
         if (window.location.protocol.startsWith('http')) {
-          fetch('/api/lead', {
+          const hp = (el.querySelector('#dlHpInp')?.value || '').trim();
+          const res = await fetch('https://psilgikbusnmklfmfkvw.supabase.co/functions/v1/submit-lead', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ name, email, contact, theme: state.profile.theme, website: '' }),
-          }).catch(() => {});
+            body: JSON.stringify({ name, email, contact, theme: state.profile.theme, website: hp }),
+          });
+          if (!res.ok && res.status === 429) {
+            showToast('Too many download attempts — please wait a few minutes.');
+            return;
+          }
         }
-      } catch {}
+      } catch {
+        // Proceed with offline download gracefully if user is temporarily offline
+      }
 
       cleanClose();
       await downloadOfflineHtml(inc);
