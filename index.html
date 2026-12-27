@@ -1824,7 +1824,38 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .water-dots {
   display: flex;
   gap: 3.5px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 148px;
+}
+.goal-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text-soft);
+  font: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.goal-chip-btn:hover {
+  border-style: solid;
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+  background: rgba(var(--accent-rgb), 0.18);
+}
+.panel-item-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.panel-item-row .inline-input {
+  padding: 5px 8px;
+  font-size: 11px;
+  min-width: 0;
+  flex: 1;
 }
 .water-dot {
   width: 9px;
@@ -4418,9 +4449,16 @@ function createDefaultState() {
       birthday: '1996-06-14',
       targetYear: 2027,
       waterGoal: 8,
+      waterUnit: 'glasses',
       moveGoal: 30,
+      moveStep1: 5,
+      moveStep2: 10,
       readingGoal: 20,
+      readStep1: 1,
+      readStep2: 5,
       sleepGoal: 8,
+      focusMin: 25,
+      breakMin: 5,
       bookTitle: 'Atomic Habits',
     },
     team: ['Alex', 'Sam', 'Priya'],
@@ -4452,6 +4490,16 @@ function createDefaultState() {
     customAffirmations: [],
     savedAffirmations: [],
     shutdownLog: {},
+    shutdownSteps: [
+      { k: 'review', lbl: 'Review completed tasks' },
+      { k: 'inbox',  lbl: 'Clear inbox & Quick Capture' },
+      { k: 'top3',   lbl: "Pick tomorrow's Top 3" },
+      { k: 'unplug', lbl: 'Close work & unplug calmly' },
+    ],
+    mealSlots: ['Breakfast', 'Lunch', 'Dinner', 'Snack'],
+    gratitudeCount: 3,
+    breathPattern: [4, 4, 4, 4],
+    journalPrompt: "What's worth remembering?",
     countdowns: [
       { id: 'cd_2027', label: 'New Year 2027', date: '2027-01-01' },
       { id: 'cd_q1',   label: 'Q1 Launch Milestone', date: '2027-03-31' },
@@ -4665,6 +4713,24 @@ function loadState() {
     if (!Array.isArray(merged.customAffirmations)) merged.customAffirmations = [];
     if (!Array.isArray(merged.savedAffirmations)) merged.savedAffirmations = [];
     if (!merged.shutdownLog) merged.shutdownLog = {};
+    if (!Array.isArray(merged.shutdownSteps) || !merged.shutdownSteps.length) {
+      merged.shutdownSteps = createDefaultState().shutdownSteps;
+    }
+    if (!Array.isArray(merged.mealSlots) || !merged.mealSlots.length) {
+      merged.mealSlots = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+    }
+    if (!merged.gratitudeCount) merged.gratitudeCount = 3;
+    if (!Array.isArray(merged.breathPattern) || merged.breathPattern.length !== 4) {
+      merged.breathPattern = [4, 4, 4, 4];
+    }
+    if (!merged.journalPrompt) merged.journalPrompt = "What's worth remembering?";
+    if (!merged.profile.waterUnit) merged.profile.waterUnit = 'glasses';
+    if (!merged.profile.moveStep1) merged.profile.moveStep1 = 5;
+    if (!merged.profile.moveStep2) merged.profile.moveStep2 = 10;
+    if (!merged.profile.readStep1) merged.profile.readStep1 = 1;
+    if (!merged.profile.readStep2) merged.profile.readStep2 = 5;
+    if (!merged.profile.focusMin) merged.profile.focusMin = 25;
+    if (!merged.profile.breakMin) merged.profile.breakMin = 5;
     if (!Array.isArray(merged.countdowns)) merged.countdowns = createDefaultState().countdowns;
     if (!merged.mealsLog) merged.mealsLog = {};
     if (!merged.workoutLog) merged.workoutLog = {};
@@ -6048,10 +6114,13 @@ function renderToday() {
 
   const moods = ['Rough','Low','Okay','Good','Great'];
   const energies = ['Empty','Low','Steady','High','Full'];
-  const waterGoal = state.profile.waterGoal || 8;
-  const waterDots = Array.from({length: waterGoal}, (_, i) =>
-    `<button class="water-dot ${i < log.water ? 'filled' : ''}" data-act="set-water" data-val="${i+1}" title="Set water to ${i+1}"></button>`
-  ).join('');
+  const waterGoal = Math.max(1, Number(state.profile.waterGoal) || 8);
+  const waterUnit = state.profile.waterUnit || 'glasses';
+  const waterDots = waterGoal <= 18
+    ? Array.from({length: waterGoal}, (_, i) =>
+        `<button class="water-dot ${i < log.water ? 'filled' : ''}" data-act="set-water" data-val="${i+1}" title="Set water to ${i+1} ${esc(waterUnit)}"></button>`
+      ).join('')
+    : `<div class="reading-bar" style="width:120px;margin:4px 0"><div class="reading-bar-fill" style="width:${Math.min(100, (log.water / waterGoal) * 100)}%"></div></div>`;
 
   const focusGoal = getActiveFocusGoal();
   const bdayText = birthdayCountdown(state.profile.birthday);
@@ -6343,12 +6412,16 @@ function renderToday() {
       <article class="card">
         <div class="card-head" style="margin-bottom:4px">
           <span class="card-title">${ICONS.drop} ${esc(p.title || 'Water')}</span>
-          <button class="card-meta-btn" data-act="undo-water">Undo</button>
+          <div style="display:flex;align-items:center;gap:5px">
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="water" title="Edit daily water target">goal ${waterGoal}</button>
+            <button class="card-meta-btn" data-act="undo-water">Undo</button>
+          </div>
         </div>
         <div class="water-body">
           <div class="water-glass-wrap" id="waterGlassWrap">${renderWaterGlass(log.water / waterGoal, pouringNow)}</div>
           <div class="water-right">
-            <div class="big-stat">${log.water}<span class="dim">/${waterGoal}</span></div>
+            <div class="big-stat">${log.water}<button class="dim" data-act="edit-goal" data-panel="water" title="Click to change target" style="background:none;border:0;padding:0;cursor:pointer">/${waterGoal}</button></div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:-2px">${esc(waterUnit)}</div>
             <div class="water-dots">${waterDots}</div>
             <div class="stepper-row">
               <button class="step-btn" data-act="delta-water" data-val="-1">−</button>
@@ -6358,29 +6431,39 @@ function renderToday() {
         </div>
       </article>`,
 
-    sleep: (p) => `
+    sleep: (p) => {
+      const sleepGoal = Math.max(1, Number(state.profile.sleepGoal) || 8);
+      const sleepScale = Math.max(10, sleepGoal + 2);
+      return `
       <article class="card">
         <div class="card-head">
           <span class="card-title">${ICONS.moon} ${esc(p.title || 'Sleep')}</span>
-          <span class="card-meta">avg ${sleepAvg}h</span>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span class="card-meta">avg ${sleepAvg}h</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="sleep" title="Edit daily sleep target">goal ${sleepGoal}h</button>
+          </div>
         </div>
         <div class="sleep-top">
-          <div class="big-stat">${todaySleep ? todaySleep.toFixed(1).replace(/\.0$/,'') : '0'}<span class="dim">h</span></div>
+          <div class="big-stat">${todaySleep ? todaySleep.toFixed(1).replace(/\.0$/,'') : '0'}<button class="dim" data-act="edit-goal" data-panel="sleep" title="Click to change sleep target" style="background:none;border:0;padding:0;cursor:pointer">/${sleepGoal}h</button></div>
           <div class="stepper-row">
             <button class="step-btn" data-act="delta-sleep" data-val="-0.5">−</button>
             <button class="step-btn primary" data-act="delta-sleep" data-val="0.5">+</button>
           </div>
         </div>
         <div class="sleep-bars">
-          ${sleepDays.map(sd => `<div class="sleep-col ${sd.isToday ? 'today' : ''}" title="${sd.iso}: ${sd.val}h"><div class="sleep-bar-track"><div class="sleep-bar-fill" style="height:${Math.min(100,(sd.val/10)*100)}%"></div></div><span class="sleep-col-lbl">${sd.lbl}</span></div>`).join('')}
+          ${sleepDays.map(sd => `<div class="sleep-col ${sd.isToday ? 'today' : ''}" title="${sd.iso}: ${sd.val}h"><div class="sleep-bar-track"><div class="sleep-bar-fill" style="height:${Math.min(100,(sd.val/sleepScale)*100)}%"></div></div><span class="sleep-col-lbl">${sd.lbl}</span></div>`).join('')}
         </div>
-      </article>`,
+      </article>`;
+    },
 
-    move: (p) => `
+    move: (p) => {
+      const mS1 = Math.max(1, Number(state.profile.moveStep1) || 5);
+      const mS2 = Math.max(1, Number(state.profile.moveStep2) || 10);
+      return `
       <article class="card">
         <div class="card-head">
           <span class="card-title">${ICONS.flame} ${esc(p.title || 'Move')}</span>
-          <span class="card-meta">${state.profile.moveGoal}m goal</span>
+          <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="move" title="Edit daily move goal">${state.profile.moveGoal}m goal</button>
         </div>
         <div class="move-body">
           <div class="move-ring-wrap">
@@ -6391,12 +6474,13 @@ function renderToday() {
             <div class="move-ring-center"><span class="move-num">${log.move || 0}</span><span class="move-unit">min</span></div>
           </div>
           <div class="move-actions">
-            <button class="move-add-big" data-act="add-move" data-val="10">+ 10</button>
-            <button class="move-add-sm" data-act="add-move" data-val="5">+ 5</button>
+            <button class="move-add-big" data-act="add-move" data-val="${mS2}">+ ${mS2}</button>
+            <button class="move-add-sm" data-act="add-move" data-val="${mS1}">+ ${mS1}</button>
             <button class="move-undo" data-act="undo-move">Undo</button>
           </div>
         </div>
-      </article>`,
+      </article>`;
+    },
 
     checkin: (p) => `
       <article class="card">
@@ -6423,23 +6507,31 @@ function renderToday() {
         <div class="habits-list">${habitsHtml}</div>
       </article>`,
 
-    reading: (p) => `
+    reading: (p) => {
+      const rGoal = Math.max(1, Number(state.profile.readingGoal) || 20);
+      const rS1 = Math.max(1, Number(state.profile.readStep1) || 1);
+      const rS2 = Math.max(1, Number(state.profile.readStep2) || 5);
+      return `
       <article class="card">
         <div class="card-head">
           <span class="card-title">${ICONS.book} ${esc(p.title || 'Reading')}</span>
-          <span class="card-meta">${log.reading >= state.profile.readingGoal ? 'Goal hit' : `${Math.round((log.reading/Math.max(1,state.profile.readingGoal))*100)}%`}</span>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span class="card-meta">${log.reading >= rGoal ? 'Goal hit' : `${Math.round((log.reading/rGoal)*100)}%`}</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="reading" title="Edit daily reading goal">${rGoal}p</button>
+          </div>
         </div>
         <div class="reading-center">
           <input class="reading-book" id="bookTitleInput" value="${esc(state.profile.bookTitle)}" aria-label="Current book">
-          <div class="big-stat">${log.reading || 0}<span class="dim">/${state.profile.readingGoal} pages</span></div>
-          <div class="reading-bar"><div class="reading-bar-fill" style="width:${Math.min(100,((log.reading||0)/Math.max(1,state.profile.readingGoal))*100)}%"></div></div>
+          <div class="big-stat">${log.reading || 0}<button class="dim" data-act="edit-goal" data-panel="reading" title="Click to change page goal" style="background:none;border:0;padding:0;cursor:pointer">/${rGoal} pages</button></div>
+          <div class="reading-bar"><div class="reading-bar-fill" style="width:${Math.min(100,((log.reading||0)/rGoal)*100)}%"></div></div>
           <div class="reading-actions">
-            <button class="step-btn" data-act="delta-read" data-val="-1">−</button>
-            <button class="step-btn primary pill" data-act="delta-read" data-val="1">+1</button>
-            <button class="step-btn pill" data-act="delta-read" data-val="5">+5</button>
+            <button class="step-btn" data-act="delta-read" data-val="-${rS1}">−</button>
+            <button class="step-btn primary pill" data-act="delta-read" data-val="${rS1}">+${rS1}</button>
+            <button class="step-btn pill" data-act="delta-read" data-val="${rS2}">+${rS2}</button>
           </div>
         </div>
-      </article>`,
+      </article>`;
+    },
 
     streaks: (p) => `
       <article class="card">
@@ -6453,7 +6545,7 @@ function renderToday() {
     journal: (p) => `
       <article class="card">
         <div class="card-head"><span class="card-title">${ICONS.pen} ${esc(p.title || 'One Line a Day')}</span></div>
-        <form id="journalForm" style="display:flex"><input class="inline-input" id="journalInput" placeholder="What's worth remembering?"></form>
+        <form id="journalForm" style="display:flex"><input class="inline-input" id="journalInput" placeholder="${esc(state.journalPrompt || "What's worth remembering?")}"></form>
         <div class="journal-entries">
           ${state.journal.slice(0, 3).map(j => `<div class="journal-entry"><span class="journal-date">${shortDateLbl(j.date)}</span><span class="journal-text">${esc(j.text)}</span></div>`).join('')}
         </div>
@@ -6495,21 +6587,25 @@ function renderToday() {
         </div>
       </article>`,
 
-    focus: (p) => `
+    focus: (p) => {
+      const fMin = Math.max(1, Number(state.profile.focusMin) || 25);
+      const bMin = Math.max(1, Number(state.profile.breakMin) || 5);
+      return `
       <article class="card">
         <div class="card-head">
           <span class="card-title">${ICONS.clock} ${esc(p.title || 'Focus Timer')}</span>
-          <span class="card-meta">${ui.pomoRunning ? 'Running' : 'Ready'}</span>
+          <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="focus" title="Edit focus & break durations">${fMin}/${bMin}m</button>
         </div>
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
           <div class="pomo-display" id="pomoDisplay">${pMin}:${pSec}</div>
           <div style="display:flex;gap:6px">
             <button class="btn-accent" data-act="pomo-toggle">${ui.pomoRunning ? 'Pause' : 'Start'}</button>
-            <button class="btn-ghost" data-act="pomo-reset">25m</button>
-            <button class="btn-ghost" data-act="pomo-short">5m</button>
+            <button class="btn-ghost" data-act="pomo-reset">${fMin}m</button>
+            <button class="btn-ghost" data-act="pomo-short">${bMin}m</button>
           </div>
         </div>
-      </article>`,
+      </article>`;
+    },
     kanban: (p) => {
       const cols = [
         { k: 'todo',  lbl: 'To Do' },
@@ -6547,21 +6643,16 @@ function renderToday() {
     },
 
     shutdown: (p) => {
-      const steps = [
-        { k: 'review', lbl: 'Review completed tasks' },
-        { k: 'inbox',  lbl: 'Clear inbox & Quick Capture' },
-        { k: 'top3',   lbl: "Pick tomorrow's Top 3" },
-        { k: 'unplug', lbl: 'Close work & unplug calmly' },
-      ];
+      const steps = (Array.isArray(state.shutdownSteps) && state.shutdownSteps.length) ? state.shutdownSteps : [{ k: 'review', lbl: 'Review completed tasks' }];
       const sd = state.shutdownLog[todayIso] || {};
       const doneCnt = steps.filter(s => sd[s.k]).length;
       return `
         <article class="card">
           <div class="card-head" style="margin-bottom:5px">
             <span class="card-title">${ICONS.moon} ${esc(p.title || 'Daily Shutdown')}</span>
-            <span class="card-meta">${doneCnt}/4</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="shutdown" title="Edit checklist steps">${doneCnt}/${steps.length}</button>
           </div>
-          <div class="shutdown-bar"><div class="shutdown-fill" style="width:${(doneCnt/4)*100}%"></div></div>
+          <div class="shutdown-bar"><div class="shutdown-fill" style="width:${(doneCnt/Math.max(1,steps.length))*100}%"></div></div>
           <div style="display:flex;flex-direction:column;gap:5px;flex:1;justify-content:center">
             ${steps.map(s => `
               <button class="top3-item ${sd[s.k]?'done':''}" data-act="toggle-shutdown" data-k="${s.k}" style="padding:5px 8px;text-align:left;width:100%">
@@ -6598,31 +6689,32 @@ function renderToday() {
     },
 
     breathwork: (p) => {
+      const bp = (Array.isArray(state.breathPattern) && state.breathPattern.length === 4) ? state.breathPattern : [4,4,4,4];
       const cls = ui.breathPhase === 'Inhale' ? 'expand' : ui.breathPhase === 'Exhale' ? 'contract' : '';
       return `
         <article class="card">
           <div class="card-head" style="margin-bottom:2px">
             <span class="card-title">${ICONS.pulse} ${esc(p.title || 'Calm Breathwork')}</span>
-            <span class="card-meta">${ui.breathCycles} cycles</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="breathwork" title="Edit breathing cadence">${ui.breathCycles} cycles · ${bp.join('-')}</button>
           </div>
           <div class="breath-wrap">
             <div class="breath-orb ${cls}" id="breathOrb">
               <span class="breath-phase" id="breathPhase">${esc(ui.breathPhase)}</span>
               <span class="breath-sec" id="breathSec">${ui.breathSec}s</span>
             </div>
-            <button class="btn-accent" data-act="breath-toggle" style="padding:5px 14px;font-size:11px">${ui.breathRunning ? 'Stop' : 'Start 4-4-4-4'}</button>
+            <button class="btn-accent" data-act="breath-toggle" style="padding:5px 14px;font-size:11px">${ui.breathRunning ? 'Stop' : `Start ${bp.join('-')}`}</button>
           </div>
         </article>`;
     },
 
     meals: (p) => {
       const ml = state.mealsLog[todayIso] || {};
-      const slots = ['Breakfast','Lunch','Dinner','Snack'];
+      const slots = (Array.isArray(state.mealSlots) && state.mealSlots.length) ? state.mealSlots : ['Breakfast','Lunch','Dinner','Snack'];
       return `
         <article class="card">
           <div class="card-head" style="margin-bottom:6px">
             <span class="card-title">${ICONS.flame} ${esc(p.title || 'Meals & Nutrition')}</span>
-            <span class="card-meta">${slots.filter(s => ml[s]?.done).length}/4</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="meals" title="Edit meal slots">${slots.filter(s => ml[s]?.done).length}/${slots.length}</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;flex:1;justify-content:center">
             ${slots.map(s => {
@@ -6664,15 +6756,16 @@ function renderToday() {
     },
 
     gratitude: (p) => {
-      const gl = state.gratitudeLog[todayIso] || ['', '', ''];
+      const gCnt = Math.max(1, Math.min(8, Number(state.gratitudeCount) || 3));
+      const gl = state.gratitudeLog[todayIso] || [];
       return `
         <article class="card">
           <div class="card-head" style="margin-bottom:5px">
-            <span class="card-title">${ICONS.sparkles} ${esc(p.title || '3 Gratitudes')}</span>
-            <span class="card-meta">today</span>
+            <span class="card-title">${ICONS.sparkles} ${esc(p.title || `${gCnt} Gratitudes`)}</span>
+            <button class="goal-chip-btn card-meta" data-act="edit-goal" data-panel="gratitude" title="Edit number of gratitude prompts">${gCnt} slots</button>
           </div>
           <div class="grat-list">
-            ${[0,1,2].map(i => `
+            ${Array.from({length: gCnt}, (_, i) => `
               <div class="grat-row">
                 <span class="grat-num">${i+1}</span>
                 <input class="inline-input" data-grat-idx="${i}" value="${esc(gl[i] || '')}" placeholder="I'm grateful for..." style="padding:6px 9px">
@@ -6694,7 +6787,7 @@ function renderToday() {
             <span class="card-title">${ICONS.award} ${esc(p.title || 'Daily Spend')}</span>
             <span class="card-meta">${rem >= 0 ? `${cur}${rem.toFixed(0)} left` : `${cur}${Math.abs(rem).toFixed(0)} over`}</span>
           </div>
-          <div class="big-stat" style="font-size:32px">${cur}${spent.toFixed(0)}<span class="dim"> / ${cur}${limit}</span></div>
+          <div class="big-stat" style="font-size:32px">${cur}${spent.toFixed(0)}<button class="dim" data-act="edit-goal" data-panel="budget" title="Click to edit currency & daily limit" style="background:none;border:0;padding:0;cursor:pointer"> / ${cur}${limit}</button></div>
           <div class="budget-bar"><div class="budget-bar-fill ${rem < 0 ? 'over' : ''}" style="width:${pct}%"></div></div>
           <form id="budgetAddForm" style="display:flex;gap:5px;margin-bottom:5px">
             <input class="inline-input" id="budLabel" placeholder="Expense" style="padding:4px 8px;font-size:11px">
@@ -6986,6 +7079,11 @@ function renderTray() {
           </div>
         </div>
 
+        <div class="tray-sec" id="trContentSec">
+          <div class="tray-sec-lbl">Panel Goals &amp; Content</div>
+          ${renderPanelContentEditor(p)}
+        </div>
+
         <div class="tray-sec">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="tray-sec-lbl">Card Background Color</span>
@@ -7061,12 +7159,12 @@ function renderTray() {
       <div class="tray-sec">
         <div class="tray-sec-lbl">Daily Goals</div>
         <div class="form-row" style="margin:0">
-          <div class="form-field"><label>Water (glasses)</label><input id="trGoalWater" type="number" min="1" max="20" value="${state.profile.waterGoal}"></div>
-          <div class="form-field"><label>Move (min)</label><input id="trGoalMove" type="number" min="5" max="300" value="${state.profile.moveGoal}"></div>
+          <div class="form-field"><label>Water (${esc(state.profile.waterUnit||'glasses')})</label><input id="trGoalWater" type="number" min="1" max="50" value="${state.profile.waterGoal}"></div>
+          <div class="form-field"><label>Move (min)</label><input id="trGoalMove" type="number" min="1" max="600" value="${state.profile.moveGoal}"></div>
         </div>
         <div class="form-row" style="margin:0">
-          <div class="form-field"><label>Reading (pages)</label><input id="trGoalRead" type="number" min="1" max="200" value="${state.profile.readingGoal}"></div>
-          <div class="form-field"><label>Sleep (hrs)</label><input id="trGoalSleep" type="number" step="0.5" min="4" max="12" value="${state.profile.sleepGoal}"></div>
+          <div class="form-field"><label>Reading (pages)</label><input id="trGoalRead" type="number" min="1" max="1000" value="${state.profile.readingGoal}"></div>
+          <div class="form-field"><label>Sleep (hrs)</label><input id="trGoalSleep" type="number" step="0.5" min="1" max="16" value="${state.profile.sleepGoal}"></div>
         </div>
       </div>
 
@@ -7251,6 +7349,7 @@ function bindTrayEvents(tray) {
       ui.trayPanelId = state.layout[0]?.id || '';
       syncToday(); renderTray(); showToast('Panel removed — restore in Panels tab');
     };
+    bindPanelContentEditor(tray, p, syncToday);
   }
 
   // Settings tab handlers
@@ -7260,9 +7359,9 @@ function bindTrayEvents(tray) {
   bindVal('#trYear', v => state.profile.targetYear = Math.max(2025, Math.min(2035, Number(v)||2027)));
   bindVal('#trBday', v => state.profile.birthday = v);
   bindVal('#trGoalWater', v => state.profile.waterGoal = Math.max(1, Number(v)||8));
-  bindVal('#trGoalMove', v => state.profile.moveGoal = Math.max(5, Number(v)||30));
-  bindVal('#trGoalRead', v => state.profile.readingGoal = Math.max(1, Number(v)||20));
-  bindVal('#trGoalSleep', v => state.profile.sleepGoal = Math.max(4, Number(v)||8));
+  bindVal('#trGoalMove', v => state.profile.moveGoal = Math.max(1, Math.min(600, Number(v)||30)));
+  bindVal('#trGoalRead', v => state.profile.readingGoal = Math.max(1, Math.min(1000, Number(v)||20)));
+  bindVal('#trGoalSleep', v => state.profile.sleepGoal = Math.max(1, Math.min(16, Number(v)||8)));
   bindVal('#trGcalId', v => state.calendarSync.googleClientId = v.trim());
   bindVal('#trOutlookId', v => state.calendarSync.outlookClientId = v.trim());
   const elCsv = tray.querySelector('#trExportLeads');
@@ -7319,6 +7418,275 @@ function bindTrayEvents(tray) {
   const ij = tray.querySelector('#trImportJson'); if (ij) ij.onclick = () => { const inp = document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange = () => { const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.profile)throw 0; state={...createDefaultState(),...d}; applyTheme(); saveState(); renderCurrentView(); renderTray(); showToast('Backup restored'); }catch{ showToast('Invalid JSON'); } }; r.readAsText(f); }; inp.click(); };
   const rl = tray.querySelector('#trResetLayout'); if (rl) rl.onclick = () => { state.layout = createDefaultLayout(); saveState(); if (ui.view==='today') renderToday(); renderTray(); showToast('Layout reset'); };
   const em = tray.querySelector('#trEditModeToggle'); if (em) em.onclick = () => { ui.editMode = !ui.editMode; if (ui.view!=='today') switchView('today'); else renderToday(); renderTray(); };
+}
+
+
+function renderPanelContentEditor(p) {
+  const id = p.id;
+  if (id === 'water') {
+    const unit = state.profile.waterUnit || 'glasses';
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field">
+          <label>Daily Target</label>
+          <input id="pcWaterGoal" type="number" min="1" max="50" value="${state.profile.waterGoal || 8}">
+        </div>
+        <div class="form-field">
+          <label>Unit Label</label>
+          <input id="pcWaterUnit" maxlength="20" value="${esc(unit)}" placeholder="glasses">
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted)">Tip: Set 10, 12, 16 or any daily goal — or click <code>goal</code> right on the Water card.</div>`;
+  }
+  if (id === 'sleep') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field">
+          <label>Sleep Target (hours)</label>
+          <input id="pcSleepGoal" type="number" step="0.5" min="1" max="16" value="${state.profile.sleepGoal || 8}">
+        </div>
+        <div class="form-field">
+          <label>Today's Log (hours)</label>
+          <input id="pcSleepToday" type="number" step="0.5" min="0" max="24" value="${state.sleepLog[isoDate(new Date())] || 0}">
+        </div>
+      </div>`;
+  }
+  if (id === 'reading') {
+    return `
+      <div class="form-field">
+        <label>Current Book Title</label>
+        <input class="inline-input" id="pcBookTitle" value="${esc(state.profile.bookTitle || '')}" style="width:100%">
+      </div>
+      <div class="form-row" style="margin:0">
+        <div class="form-field">
+          <label>Daily Goal (pages)</label>
+          <input id="pcReadGoal" type="number" min="1" max="1000" value="${state.profile.readingGoal || 20}">
+        </div>
+        <div class="form-field">
+          <label>Quick-Add Buttons</label>
+          <div style="display:flex;gap:4px">
+            <input id="pcReadS1" type="number" min="1" max="100" value="${state.profile.readStep1 || 1}" title="Small button">
+            <input id="pcReadS2" type="number" min="1" max="200" value="${state.profile.readStep2 || 5}" title="Large button">
+          </div>
+        </div>
+      </div>`;
+  }
+  if (id === 'move') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field">
+          <label>Daily Goal (min)</label>
+          <input id="pcMoveGoal" type="number" min="1" max="600" value="${state.profile.moveGoal || 30}">
+        </div>
+        <div class="form-field">
+          <label>Quick-Add Buttons</label>
+          <div style="display:flex;gap:4px">
+            <input id="pcMoveS1" type="number" min="1" max="180" value="${state.profile.moveStep1 || 5}" title="Small button">
+            <input id="pcMoveS2" type="number" min="1" max="180" value="${state.profile.moveStep2 || 10}" title="Large button">
+          </div>
+        </div>
+      </div>`;
+  }
+  if (id === 'focus') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field">
+          <label>Focus Duration (min)</label>
+          <input id="pcFocusMin" type="number" min="1" max="180" value="${state.profile.focusMin || 25}">
+        </div>
+        <div class="form-field">
+          <label>Break Duration (min)</label>
+          <input id="pcBreakMin" type="number" min="1" max="60" value="${state.profile.breakMin || 5}">
+        </div>
+      </div>`;
+  }
+  if (id === 'breathwork') {
+    const bp = (Array.isArray(state.breathPattern) && state.breathPattern.length === 4) ? state.breathPattern : [4,4,4,4];
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field"><label>Inhale (s)</label><input id="pcBp0" type="number" min="1" max="15" value="${bp[0]}"></div>
+        <div class="form-field"><label>Hold (s)</label><input id="pcBp1" type="number" min="1" max="15" value="${bp[1]}"></div>
+      </div>
+      <div class="form-row" style="margin:0">
+        <div class="form-field"><label>Exhale (s)</label><input id="pcBp2" type="number" min="1" max="15" value="${bp[2]}"></div>
+        <div class="form-field"><label>Hold (s)</label><input id="pcBp3" type="number" min="1" max="15" value="${bp[3]}"></div>
+      </div>`;
+  }
+  if (id === 'budget') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field"><label>Currency Symbol</label><input id="pcBudCur" maxlength="4" value="${esc(state.budget.currency || '$')}"></div>
+        <div class="form-field"><label>Daily Spend Limit</label><input id="pcBudLim" type="number" min="1" max="1000000" value="${state.budget.dailyLimit || 75}"></div>
+      </div>`;
+  }
+  if (id === 'gratitude') {
+    return `
+      <div class="form-field">
+        <label>Prompts per Day (1–8)</label>
+        <input id="pcGratCnt" type="number" min="1" max="8" value="${state.gratitudeCount || 3}">
+      </div>`;
+  }
+  if (id === 'journal') {
+    return `
+      <div class="form-field">
+        <label>Prompt Question</label>
+        <input class="inline-input" id="pcJournalPrompt" value="${esc(state.journalPrompt || "What's worth remembering?")}" style="width:100%">
+      </div>`;
+  }
+  if (id === 'hero') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field"><label>Greeting Name</label><input id="pcHeroName" value="${esc(state.profile.name || '')}"></div>
+        <div class="form-field"><label>Target Year</label><input id="pcHeroYear" type="number" min="2025" max="2035" value="${state.profile.targetYear || 2027}"></div>
+      </div>
+      <div class="form-field"><label>Birthday</label><input id="pcHeroBday" type="date" value="${esc(state.profile.birthday || '')}"></div>`;
+  }
+  if (id === 'habits') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${state.habits.map(h => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-habit="${esc(h.id)}" value="${esc(h.name)}">
+            <button class="btn-ghost" data-pc-del-habit="${esc(h.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddHabit" style="font-size:10.5px;padding:4px 9px">+ Add Habit</button>
+      </div>`;
+  }
+  if (id === 'streaks') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${state.streaks.map(st => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-streak="${esc(st.id)}" value="${esc(st.name)}">
+            <button class="btn-ghost" data-pc-del-streak="${esc(st.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddStreak" style="font-size:10.5px;padding:4px 9px">+ Add Streak</button>
+      </div>`;
+  }
+  if (id === 'shutdown') {
+    const steps = state.shutdownSteps || [];
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${steps.map((s, idx) => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-sd="${idx}" value="${esc(s.lbl)}">
+            <button class="btn-ghost" data-pc-del-sd="${idx}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddSd" style="font-size:10.5px;padding:4px 9px">+ Add Step</button>
+      </div>`;
+  }
+  if (id === 'meals') {
+    const slots = state.mealSlots || [];
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${slots.map((s, idx) => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-meal="${idx}" value="${esc(s)}">
+            <button class="btn-ghost" data-pc-del-meal="${idx}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddMeal" style="font-size:10.5px;padding:4px 9px">+ Add Meal Slot</button>
+      </div>`;
+  }
+  if (id === 'pace') {
+    const fg = getActiveFocusGoal();
+    return `
+      <div class="form-field"><label>Focus Goal Title</label><input class="inline-input" id="pcPaceTitle" value="${esc(fg.title || '')}" style="width:100%"></div>
+      <div class="form-field"><label>Key Milestone</label><input class="inline-input" id="pcPaceMs" value="${esc(fg.milestone || '')}" style="width:100%"></div>`;
+  }
+  return `<div style="font-size:10.5px;color:var(--text-muted);line-height:1.4">Items in this panel can be added, edited, and checked off directly on the card. Rename or restyle this card above &amp; below.</div>`;
+}
+
+function bindPanelContentEditor(tray, p, syncToday) {
+  const bind = (sel, fn) => {
+    const el = tray.querySelector(sel);
+    if (el) el.oninput = (e) => { fn(e.target.value); syncToday(); };
+  };
+  const bindChg = (sel, fn) => {
+    const el = tray.querySelector(sel);
+    if (el) el.onchange = (e) => { fn(e.target.value); syncToday(); };
+  };
+  const id = p.id;
+  if (id === 'water') {
+    bindChg('#pcWaterGoal', v => { state.profile.waterGoal = Math.max(1, Math.min(50, Number(v) || 8)); });
+    bind('#pcWaterUnit', v => { state.profile.waterUnit = v.trim() || 'glasses'; });
+  } else if (id === 'sleep') {
+    bindChg('#pcSleepGoal', v => { state.profile.sleepGoal = Math.max(1, Math.min(16, Number(v) || 8)); });
+    bindChg('#pcSleepToday', v => { state.sleepLog[isoDate(new Date())] = Math.max(0, Math.min(24, Number(v) || 0)); });
+  } else if (id === 'reading') {
+    bind('#pcBookTitle', v => { state.profile.bookTitle = v; });
+    bindChg('#pcReadGoal', v => { state.profile.readingGoal = Math.max(1, Math.min(1000, Number(v) || 20)); });
+    bindChg('#pcReadS1', v => { state.profile.readStep1 = Math.max(1, Math.min(100, Number(v) || 1)); });
+    bindChg('#pcReadS2', v => { state.profile.readStep2 = Math.max(1, Math.min(200, Number(v) || 5)); });
+  } else if (id === 'move') {
+    bindChg('#pcMoveGoal', v => { state.profile.moveGoal = Math.max(1, Math.min(600, Number(v) || 30)); });
+    bindChg('#pcMoveS1', v => { state.profile.moveStep1 = Math.max(1, Math.min(180, Number(v) || 5)); });
+    bindChg('#pcMoveS2', v => { state.profile.moveStep2 = Math.max(1, Math.min(180, Number(v) || 10)); });
+  } else if (id === 'focus') {
+    bindChg('#pcFocusMin', v => {
+      state.profile.focusMin = Math.max(1, Math.min(180, Number(v) || 25));
+      if (!ui.pomoRunning) ui.pomoSeconds = state.profile.focusMin * 60;
+    });
+    bindChg('#pcBreakMin', v => { state.profile.breakMin = Math.max(1, Math.min(60, Number(v) || 5)); });
+  } else if (id === 'breathwork') {
+    [0,1,2,3].forEach(i => {
+      bindChg(`#pcBp${i}`, v => {
+        if (!Array.isArray(state.breathPattern) || state.breathPattern.length !== 4) state.breathPattern = [4,4,4,4];
+        state.breathPattern[i] = Math.max(1, Math.min(15, Number(v) || 4));
+        if (!ui.breathRunning) ui.breathSec = state.breathPattern[0];
+      });
+    });
+  } else if (id === 'budget') {
+    bind('#pcBudCur', v => { state.budget.currency = v.trim() || '$'; });
+    bindChg('#pcBudLim', v => { state.budget.dailyLimit = Math.max(1, Number(v) || 75); });
+  } else if (id === 'gratitude') {
+    bindChg('#pcGratCnt', v => { state.gratitudeCount = Math.max(1, Math.min(8, Number(v) || 3)); });
+  } else if (id === 'journal') {
+    bind('#pcJournalPrompt', v => { state.journalPrompt = v; });
+  } else if (id === 'hero') {
+    bind('#pcHeroName', v => { state.profile.name = v.trim(); ensureTeamMember(state.profile.name); });
+    bindChg('#pcHeroYear', v => { state.profile.targetYear = Math.max(2025, Math.min(2035, Number(v) || 2027)); });
+    bindChg('#pcHeroBday', v => { state.profile.birthday = v; });
+  } else if (id === 'habits') {
+    tray.querySelectorAll('[data-pc-habit]').forEach(inp => {
+      inp.oninput = (e) => { const h = state.habits.find(x => x.id === inp.dataset.pcHabit); if (h) { h.name = e.target.value; syncToday(); } };
+    });
+    tray.querySelectorAll('[data-pc-del-habit]').forEach(b => {
+      b.onclick = () => { state.habits = state.habits.filter(x => x.id !== b.dataset.pcDelHabit); syncToday(); renderTray(); };
+    });
+    const add = tray.querySelector('#pcAddHabit');
+    if (add) add.onclick = () => { state.habits.push({ id: uid('hb'), name: 'New habit', log: {} }); syncToday(); renderTray(); };
+  } else if (id === 'streaks') {
+    tray.querySelectorAll('[data-pc-streak]').forEach(inp => {
+      inp.oninput = (e) => { const s = state.streaks.find(x => x.id === inp.dataset.pcStreak); if (s) { s.name = e.target.value; syncToday(); } };
+    });
+    tray.querySelectorAll('[data-pc-del-streak]').forEach(b => {
+      b.onclick = () => { state.streaks = state.streaks.filter(x => x.id !== b.dataset.pcDelStreak); syncToday(); renderTray(); };
+    });
+    const add = tray.querySelector('#pcAddStreak');
+    if (add) add.onclick = () => { state.streaks.push({ id: uid('st'), name: 'New streak', days: 0, best: 0 }); syncToday(); renderTray(); };
+  } else if (id === 'shutdown') {
+    tray.querySelectorAll('[data-pc-sd]').forEach(inp => {
+      inp.oninput = (e) => { const idx = Number(inp.dataset.pcSd); if (state.shutdownSteps[idx]) { state.shutdownSteps[idx].lbl = e.target.value; syncToday(); } };
+    });
+    tray.querySelectorAll('[data-pc-del-sd]').forEach(b => {
+      b.onclick = () => { if (state.shutdownSteps.length <= 1) return; state.shutdownSteps.splice(Number(b.dataset.pcDelSd), 1); syncToday(); renderTray(); };
+    });
+    const add = tray.querySelector('#pcAddSd');
+    if (add) add.onclick = () => { state.shutdownSteps.push({ k: uid('sd'), lbl: 'New checklist step' }); syncToday(); renderTray(); };
+  } else if (id === 'meals') {
+    tray.querySelectorAll('[data-pc-meal]').forEach(inp => {
+      inp.oninput = (e) => { const idx = Number(inp.dataset.pcMeal); state.mealSlots[idx] = e.target.value; syncToday(); };
+    });
+    tray.querySelectorAll('[data-pc-del-meal]').forEach(b => {
+      b.onclick = () => { if (state.mealSlots.length <= 1) return; state.mealSlots.splice(Number(b.dataset.pcDelMeal), 1); syncToday(); renderTray(); };
+    });
+    const add = tray.querySelector('#pcAddMeal');
+    if (add) add.onclick = () => { state.mealSlots.push('New meal'); syncToday(); renderTray(); };
+  } else if (id === 'pace') {
+    const fg = getActiveFocusGoal();
+    bind('#pcPaceTitle', v => { fg.title = v; });
+    bind('#pcPaceMs', v => { fg.milestone = v; });
+  }
 }
 
 function openDownloadModal(defaultInclude = true) {
@@ -7722,6 +8090,9 @@ function bindTodayEvents(todayIso) {
     const log = getTodayLog(todayIso);
 
     if (act === 'toggle-ev') toggleEventDone(btn.dataset.id, todayIso);
+    else if (act === 'edit-goal') {
+      openTray('customize', btn.dataset.panel);
+    }
     else if (act === 'toggle-t3') {
       const it = state.top3.find(x => x.id === btn.dataset.id);
       if (it) { it.done = !it.done; saveState(); renderToday(); }
@@ -7781,10 +8152,13 @@ function bindTodayEvents(todayIso) {
       const prev = log.water || 0;
       state.waterUndoStack.push(prev);
       if (state.waterUndoStack.length > 20) state.waterUndoStack.shift();
-      log.water = Math.max(0, Math.min(state.profile.waterGoal + 4, prev + delta));
+      log.water = Math.max(0, Math.min(Math.max(50, (state.profile.waterGoal || 8) * 2), prev + delta));
       if (delta > 0 && log.water > prev) { ui.waterAnimKey++; ui.waterJustPoured = true; }
       saveState(); renderToday();
-      if (delta > 0 && log.water > prev) showToast(`💧 +1 glass (${log.water}/${state.profile.waterGoal})`, () => { log.water = prev; saveState(); renderCurrentView(); });
+      if (delta > 0 && log.water > prev) {
+        const wUnit = state.profile.waterUnit || 'glasses';
+        showToast(`💧 +1 (${log.water}/${state.profile.waterGoal} ${wUnit})`, () => { log.water = prev; saveState(); renderCurrentView(); });
+      }
     } else if (act === 'set-water') {
       const next = Number(btn.dataset.val), prev = log.water || 0;
       state.waterUndoStack.push(prev); log.water = next;
@@ -7794,7 +8168,7 @@ function bindTodayEvents(todayIso) {
       if (state.waterUndoStack.length) { log.water = state.waterUndoStack.pop(); saveState(); renderToday(); }
       else showToast('Nothing to undo');
     } else if (act === 'delta-sleep') {
-      state.sleepLog[todayIso] = Math.max(0, Math.min(14, +((state.sleepLog[todayIso] || 0) + Number(btn.dataset.val)).toFixed(1)));
+      state.sleepLog[todayIso] = Math.max(0, Math.min(24, +((state.sleepLog[todayIso] || 0) + Number(btn.dataset.val)).toFixed(1)));
       saveState(); renderToday();
     } else if (act === 'add-move') {
       state.moveUndoStack.push(log.move || 0);
@@ -7850,8 +8224,8 @@ function bindTodayEvents(todayIso) {
         }, 1000);
         renderToday();
       }
-    } else if (act === 'pomo-reset') { clearInterval(ui.pomoTimerId); ui.pomoRunning = false; ui.pomoSeconds = 25*60; renderToday(); }
-    else if (act === 'pomo-short') { clearInterval(ui.pomoTimerId); ui.pomoRunning = false; ui.pomoSeconds = 5*60; renderToday(); }
+    } else if (act === 'pomo-reset') { clearInterval(ui.pomoTimerId); ui.pomoRunning = false; ui.pomoSeconds = Math.max(1, Number(state.profile.focusMin)||25)*60; renderToday(); }
+    else if (act === 'pomo-short') { clearInterval(ui.pomoTimerId); ui.pomoRunning = false; ui.pomoSeconds = Math.max(1, Number(state.profile.breakMin)||5)*60; renderToday(); }
     else if (act === 'kb-move') {
       const it = state.theList.find(x => x.id === btn.dataset.id);
       if (it) {
@@ -7877,11 +8251,12 @@ function bindTodayEvents(todayIso) {
       });
     } else if (act === 'del-countdown') { state.countdowns = state.countdowns.filter(x => x.id !== btn.dataset.id); saveState(); renderToday(); }
     else if (act === 'breath-toggle') {
+      const bp = (Array.isArray(state.breathPattern) && state.breathPattern.length === 4) ? state.breathPattern.map(v => Math.max(1, Number(v)||4)) : [4,4,4,4];
       if (ui.breathRunning) {
-        clearInterval(ui.breathTimerId); ui.breathRunning = false; ui.breathPhase = 'Ready'; ui.breathSec = 4; renderToday();
+        clearInterval(ui.breathTimerId); ui.breathRunning = false; ui.breathPhase = 'Ready'; ui.breathSec = bp[0]; renderToday();
       } else {
         const phases = ['Inhale','Hold','Exhale','Hold'];
-        ui.breathRunning = true; ui.breathStep = 0; ui.breathPhase = phases[0]; ui.breathSec = 4;
+        ui.breathRunning = true; ui.breathStep = 0; ui.breathPhase = phases[0]; ui.breathSec = bp[0];
         renderToday();
         ui.breathTimerId = setInterval(() => {
           ui.breathSec--;
@@ -7889,7 +8264,7 @@ function bindTodayEvents(todayIso) {
             ui.breathStep = (ui.breathStep + 1) % 4;
             if (ui.breathStep === 0) ui.breathCycles++;
             ui.breathPhase = phases[ui.breathStep];
-            ui.breathSec = 4;
+            ui.breathSec = bp[ui.breathStep];
           }
           const orb = document.getElementById('breathOrb');
           const ph = document.getElementById('breathPhase');
