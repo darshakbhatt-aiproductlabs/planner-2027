@@ -1110,16 +1110,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   background: rgba(0, 0, 0, 0.38);
   color: var(--text-soft);
 }
-.clock-text { text-align: right; line-height: 1.15; }
+.clock-text { text-align: right; line-height: 1.15; flex-shrink: 0; white-space: nowrap; }
 .clock-time {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .clock-date {
   font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 /* =========================================================
@@ -1856,6 +1858,65 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-size: 11px;
   min-width: 0;
   flex: 1;
+}
+.panel-num-inp {
+  width: 64px;
+  padding: 5px 6px;
+  font-size: 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  text-align: center;
+  flex-shrink: 0;
+}
+.studio-ver {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright);
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.dl-head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.44);
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--accent-bright);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.dl-head-btn:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.streak-edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.streak-edit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
 }
 .water-dot {
   width: 9px;
@@ -4337,7 +4398,7 @@ body.tray-open-left  .app { padding-left: 378px; }
     </nav>
 
     <div class="clock-wrap">
-      <button class="coffee-btn" id="coffeeOpenBtn" title="Optional: Support the creator via UPI">☕ Coffee</button>
+      <button class="dl-head-btn" id="headerDownloadBtn" title="Download my personal planner HTML">⬇ Download</button>
       <button class="tray-btn" id="trayOpenBtn" title="Open Studio — Panels, Colors & Settings">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
         Studio
@@ -4553,7 +4614,7 @@ function createDefaultState() {
   return {
     profile: {
       name: 'Alex',
-      title: 'NOT ANOTHER PLANNER',
+      title: 'MY 2027 PLANNER',
       theme: 'ocean', // ocean (default #00648f) | emerald | amber | cyan | violet | rose | gold | indigo | coral | teal | lime | ice | crimson | custom | sacred themes
       customAccent: '#38bdf8',
       sacredWatermark: true,
@@ -4845,6 +4906,9 @@ function loadState() {
     if (!merged.profile.readStep2) merged.profile.readStep2 = 5;
     if (!merged.profile.focusMin) merged.profile.focusMin = 25;
     if (!merged.profile.breakMin) merged.profile.breakMin = 5;
+    if (!merged.profile.title || merged.profile.title.toUpperCase() === 'NOT ANOTHER PLANNER') {
+      merged.profile.title = 'MY 2027 PLANNER';
+    }
     if (!Array.isArray(merged.countdowns)) merged.countdowns = createDefaultState().countdowns;
     if (!merged.mealsLog) merged.mealsLog = {};
     if (!merged.workoutLog) merged.workoutLog = {};
@@ -6210,17 +6274,20 @@ function renderToday() {
     const pct = Math.min(100, (st.days / nextMs) * 100);
     return `
       <div class="streak-row">
-        <div class="streak-days">
+        <div class="streak-days" data-act="edit-streak" data-id="${esc(st.id)}" title="Click to edit streak & starting days" style="cursor:pointer">
           <div class="streak-num">${st.days}</div>
           <div class="streak-unit">days</div>
         </div>
-        <div class="streak-mid">
+        <div class="streak-mid" data-act="edit-streak" data-id="${esc(st.id)}" title="Click to edit name, days or best" style="cursor:pointer">
           <div class="streak-name">${esc(st.name)}</div>
           <div class="streak-sub">${toGo} to go to ${nextMs}</div>
           <div class="streak-bar"><div class="streak-bar-fill" style="width:${pct}%"></div></div>
         </div>
         <div class="streak-right">
-          <button class="slipped-btn" data-act="slip-streak" data-id="${esc(st.id)}">Slipped</button>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="mini-pill" data-act="inc-streak" data-id="${esc(st.id)}" title="Add 1 day">+1</button>
+            <button class="slipped-btn" data-act="slip-streak" data-id="${esc(st.id)}">Slipped</button>
+          </div>
           <span class="streak-best">best ${st.best}</span>
         </div>
       </div>`;
@@ -6791,7 +6858,7 @@ function renderToday() {
               const dt = parseIso(cd.date);
               const diff = Math.round((dt - todayD) / 86400000);
               return `
-                <div class="cd-tile">
+                <div class="cd-tile" data-act="edit-countdown" data-id="${esc(cd.id)}" title="Click to edit label or target date" style="cursor:pointer">
                   <button class="list-act del" data-act="del-countdown" data-id="${esc(cd.id)}" style="position:absolute;top:4px;right:4px;width:18px;height:18px">×</button>
                   <div class="cd-days">${diff >= 0 ? diff : 0}<span style="font-size:12px;color:var(--text-muted);margin-left:3px">${diff === 1 ? 'day' : 'days'}</span></div>
                   <div class="cd-label" title="${esc(cd.label)}">${esc(cd.label)}</div>
@@ -7354,12 +7421,16 @@ function renderTray() {
           </div>
         </div>
       </div>
+
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:6px 0 2px;letter-spacing:0.04em">
+        My 2027 Planner · <strong>Version 1.1</strong>
+      </div>
     `;
   }
 
   tray.innerHTML = `
     <div class="tray-head">
-      <span class="tray-title">Studio</span>
+      <span class="tray-title">Studio <span class="studio-ver">v1.1</span></span>
       <div class="tray-head-actions">
         <div class="tray-side-seg" title="Dock Studio left or right">
           <button data-tr-side="left" class="${side==='left'?'active':''}">◀</button>
@@ -7552,83 +7623,102 @@ function bindTrayEvents(tray) {
 }
 
 
+function openStreakEditModal(st) {
+  openModal(`
+    <h3 class="display" style="font-size:26px;margin:0 0 12px">EDIT STREAK</h3>
+    <div class="form-field" style="margin-bottom:10px">
+      <label>Streak Name</label>
+      <input class="modal-title-input" id="estName" value="${esc(st.name)}" autofocus style="margin:0">
+    </div>
+    <div class="form-row" style="margin-bottom:10px">
+      <div class="form-field">
+        <label>Current Days</label>
+        <input id="estDays" type="number" min="0" max="9999" value="${Number(st.days) || 0}">
+      </div>
+      <div class="form-field">
+        <label>Personal Best</label>
+        <input id="estBest" type="number" min="0" max="9999" value="${Number(st.best) || 0}">
+      </div>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="btn-ghost" id="estDel" style="color:#fca5a5">Delete</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" data-close>Cancel</button>
+        <button class="btn-accent" id="estSave">Save</button>
+      </div>
+    </div>`, (el, close) => {
+    el.querySelector('[data-close]').onclick = close;
+    el.querySelector('#estDel').onclick = () => {
+      state.streaks = state.streaks.filter(x => x.id !== st.id);
+      saveState(); close(); renderToday();
+      if (ui.trayOpen && ui.trayTab === 'customize' && ui.trayPanelId === 'streaks') renderTray();
+    };
+    const save = () => {
+      const nm = el.querySelector('#estName').value.trim(); if (!nm) return;
+      const d = Math.max(0, Math.floor(Number(el.querySelector('#estDays').value) || 0));
+      const b = Math.max(d, Math.floor(Number(el.querySelector('#estBest').value) || 0));
+      st.name = nm; st.days = d; st.best = b;
+      saveState(); close(); renderToday();
+      if (ui.trayOpen && ui.trayTab === 'customize' && ui.trayPanelId === 'streaks') renderTray();
+    };
+    el.querySelector('#estSave').onclick = save;
+    el.querySelector('#estName').onkeydown = ev => { if (ev.key === 'Enter') save(); };
+  });
+}
+
 function renderPanelContentEditor(p) {
   const id = p.id;
+  const todayIso = isoDate(new Date());
+  const dLog = getTodayLog(todayIso);
+
   if (id === 'water') {
     const unit = state.profile.waterUnit || 'glasses';
     return `
       <div class="form-row" style="margin:0">
-        <div class="form-field">
-          <label>Daily Target</label>
-          <input id="pcWaterGoal" type="number" min="1" max="50" value="${state.profile.waterGoal || 8}">
-        </div>
-        <div class="form-field">
-          <label>Unit Label</label>
-          <input id="pcWaterUnit" maxlength="20" value="${esc(unit)}" placeholder="glasses">
-        </div>
+        <div class="form-field"><label>Daily Target</label><input id="pcWaterGoal" type="number" min="1" max="50" value="${state.profile.waterGoal || 8}"></div>
+        <div class="form-field"><label>Today's Log</label><input id="pcWaterToday" type="number" min="0" max="100" value="${dLog.water || 0}"></div>
       </div>
-      <div style="font-size:10px;color:var(--text-muted)">Tip: Set 10, 12, 16 or any daily goal — or click <code>goal</code> right on the Water card.</div>`;
+      <div class="form-field"><label>Unit Label</label><input id="pcWaterUnit" maxlength="20" value="${esc(unit)}" placeholder="glasses / cups / bottles"></div>`;
   }
   if (id === 'sleep') {
     return `
       <div class="form-row" style="margin:0">
-        <div class="form-field">
-          <label>Sleep Target (hours)</label>
-          <input id="pcSleepGoal" type="number" step="0.5" min="1" max="16" value="${state.profile.sleepGoal || 8}">
-        </div>
-        <div class="form-field">
-          <label>Today's Log (hours)</label>
-          <input id="pcSleepToday" type="number" step="0.5" min="0" max="24" value="${state.sleepLog[isoDate(new Date())] || 0}">
-        </div>
+        <div class="form-field"><label>Sleep Target (hrs)</label><input id="pcSleepGoal" type="number" step="0.5" min="1" max="16" value="${state.profile.sleepGoal || 8}"></div>
+        <div class="form-field"><label>Today's Log (hrs)</label><input id="pcSleepToday" type="number" step="0.5" min="0" max="24" value="${state.sleepLog[todayIso] || 0}"></div>
       </div>`;
   }
   if (id === 'reading') {
     return `
-      <div class="form-field">
-        <label>Current Book Title</label>
-        <input class="inline-input" id="pcBookTitle" value="${esc(state.profile.bookTitle || '')}" style="width:100%">
-      </div>
+      <div class="form-field"><label>Current Book Title</label><input class="inline-input" id="pcBookTitle" value="${esc(state.profile.bookTitle || '')}" style="width:100%"></div>
       <div class="form-row" style="margin:0">
-        <div class="form-field">
-          <label>Daily Goal (pages)</label>
-          <input id="pcReadGoal" type="number" min="1" max="1000" value="${state.profile.readingGoal || 20}">
-        </div>
-        <div class="form-field">
-          <label>Quick-Add Buttons</label>
-          <div style="display:flex;gap:4px">
-            <input id="pcReadS1" type="number" min="1" max="100" value="${state.profile.readStep1 || 1}" title="Small button">
-            <input id="pcReadS2" type="number" min="1" max="200" value="${state.profile.readStep2 || 5}" title="Large button">
-          </div>
+        <div class="form-field"><label>Daily Goal (pages)</label><input id="pcReadGoal" type="number" min="1" max="1000" value="${state.profile.readingGoal || 20}"></div>
+        <div class="form-field"><label>Today's Pages</label><input id="pcReadToday" type="number" min="0" max="2000" value="${dLog.reading || 0}"></div>
+      </div>
+      <div class="form-field"><label>Quick-Add Buttons</label>
+        <div style="display:flex;gap:5px">
+          <input id="pcReadS1" type="number" min="1" max="100" value="${state.profile.readStep1 || 1}" title="Small button">
+          <input id="pcReadS2" type="number" min="1" max="200" value="${state.profile.readStep2 || 5}" title="Large button">
         </div>
       </div>`;
   }
   if (id === 'move') {
     return `
       <div class="form-row" style="margin:0">
-        <div class="form-field">
-          <label>Daily Goal (min)</label>
-          <input id="pcMoveGoal" type="number" min="1" max="600" value="${state.profile.moveGoal || 30}">
-        </div>
-        <div class="form-field">
-          <label>Quick-Add Buttons</label>
-          <div style="display:flex;gap:4px">
-            <input id="pcMoveS1" type="number" min="1" max="180" value="${state.profile.moveStep1 || 5}" title="Small button">
-            <input id="pcMoveS2" type="number" min="1" max="180" value="${state.profile.moveStep2 || 10}" title="Large button">
-          </div>
+        <div class="form-field"><label>Daily Goal (min)</label><input id="pcMoveGoal" type="number" min="1" max="600" value="${state.profile.moveGoal || 30}"></div>
+        <div class="form-field"><label>Today's Minutes</label><input id="pcMoveToday" type="number" min="0" max="1440" value="${dLog.move || 0}"></div>
+      </div>
+      <div class="form-field"><label>Quick-Add Buttons</label>
+        <div style="display:flex;gap:5px">
+          <input id="pcMoveS1" type="number" min="1" max="180" value="${state.profile.moveStep1 || 5}" title="Small button">
+          <input id="pcMoveS2" type="number" min="1" max="180" value="${state.profile.moveStep2 || 10}" title="Large button">
         </div>
       </div>`;
   }
   if (id === 'focus') {
     return `
       <div class="form-row" style="margin:0">
-        <div class="form-field">
-          <label>Focus Duration (min)</label>
-          <input id="pcFocusMin" type="number" min="1" max="180" value="${state.profile.focusMin || 25}">
-        </div>
-        <div class="form-field">
-          <label>Break Duration (min)</label>
-          <input id="pcBreakMin" type="number" min="1" max="60" value="${state.profile.breakMin || 5}">
-        </div>
+        <div class="form-field"><label>Focus (min)</label><input id="pcFocusMin" type="number" min="1" max="180" value="${state.profile.focusMin || 25}"></div>
+        <div class="form-field"><label>Break (min)</label><input id="pcBreakMin" type="number" min="1" max="60" value="${state.profile.breakMin || 5}"></div>
       </div>`;
   }
   if (id === 'breathwork') {
@@ -7644,28 +7734,42 @@ function renderPanelContentEditor(p) {
       </div>`;
   }
   if (id === 'budget') {
+    const cur = state.budget.currency || '$';
+    const exps = (state.budget.expenses || []).filter(x => x.date === todayIso);
     return `
       <div class="form-row" style="margin:0">
-        <div class="form-field"><label>Currency Symbol</label><input id="pcBudCur" maxlength="4" value="${esc(state.budget.currency || '$')}"></div>
-        <div class="form-field"><label>Daily Spend Limit</label><input id="pcBudLim" type="number" min="1" max="1000000" value="${state.budget.dailyLimit || 75}"></div>
+        <div class="form-field"><label>Currency</label><input id="pcBudCur" maxlength="4" value="${esc(cur)}"></div>
+        <div class="form-field"><label>Daily Limit</label><input id="pcBudLim" type="number" min="1" max="1000000" value="${state.budget.dailyLimit || 75}"></div>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Today's Expenses</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${exps.map(ex => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-exp-lbl="${esc(ex.id)}" value="${esc(ex.label)}">
+            <input class="panel-num-inp" type="number" step="0.01" data-pc-exp-amt="${esc(ex.id)}" value="${ex.amount}">
+            <button class="btn-ghost" data-pc-del-exp="${esc(ex.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddExp" style="font-size:10.5px;padding:4px 9px">+ Add Expense</button>
       </div>`;
   }
   if (id === 'gratitude') {
-    return `
-      <div class="form-field">
-        <label>Prompts per Day (1–8)</label>
-        <input id="pcGratCnt" type="number" min="1" max="8" value="${state.gratitudeCount || 3}">
-      </div>`;
+    return `<div class="form-field"><label>Prompts per Day (1–8)</label><input id="pcGratCnt" type="number" min="1" max="8" value="${state.gratitudeCount || 3}"></div>`;
   }
   if (id === 'journal') {
     return `
-      <div class="form-field">
-        <label>Prompt Question</label>
-        <input class="inline-input" id="pcJournalPrompt" value="${esc(state.journalPrompt || "What's worth remembering?")}" style="width:100%">
+      <div class="form-field"><label>Prompt Question</label><input class="inline-input" id="pcJournalPrompt" value="${esc(state.journalPrompt || "What's worth remembering?")}" style="width:100%"></div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Recent Entries</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${(state.journal || []).slice(0, 5).map((j, idx) => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-jrn="${idx}" value="${esc(j.text)}">
+            <button class="btn-ghost" data-pc-del-jrn="${idx}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
       </div>`;
   }
   if (id === 'hero') {
     return `
+      <div class="form-field"><label>Planner Brand Title</label><input class="inline-input" id="pcHeroTitle" value="${esc(state.profile.title || 'MY 2027 PLANNER')}" style="width:100%"></div>
       <div class="form-row" style="margin:0">
         <div class="form-field"><label>Greeting Name</label><input id="pcHeroName" value="${esc(state.profile.name || '')}"></div>
         <div class="form-field"><label>Target Year</label><input id="pcHeroYear" type="number" min="2025" max="2035" value="${state.profile.targetYear || 2027}"></div>
@@ -7677,6 +7781,7 @@ function renderPanelContentEditor(p) {
       <div style="display:flex;flex-direction:column;gap:5px">
         ${state.habits.map(h => `
           <div class="panel-item-row">
+            <input type="checkbox" data-pc-habit-chk="${esc(h.id)}" ${h.log[todayIso] ? 'checked' : ''} title="Done today" style="accent-color:var(--accent)">
             <input class="inline-input" data-pc-habit="${esc(h.id)}" value="${esc(h.name)}">
             <button class="btn-ghost" data-pc-del-habit="${esc(h.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
           </div>`).join('')}
@@ -7685,13 +7790,116 @@ function renderPanelContentEditor(p) {
   }
   if (id === 'streaks') {
     return `
-      <div style="display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;flex-direction:column;gap:7px">
         ${state.streaks.map(st => `
-          <div class="panel-item-row">
-            <input class="inline-input" data-pc-streak="${esc(st.id)}" value="${esc(st.name)}">
-            <button class="btn-ghost" data-pc-del-streak="${esc(st.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          <div class="streak-edit-card">
+            <div class="panel-item-row">
+              <input class="inline-input" data-pc-streak="${esc(st.id)}" value="${esc(st.name)}" placeholder="Streak name">
+              <button class="btn-ghost" data-pc-del-streak="${esc(st.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+            </div>
+            <div class="streak-edit-meta">
+              <span>Days</span>
+              <input class="panel-num-inp" type="number" min="0" max="9999" data-pc-streak-days="${esc(st.id)}" value="${Number(st.days) || 0}" title="Set current days (e.g. 5)">
+              <span>Best</span>
+              <input class="panel-num-inp" type="number" min="0" max="9999" data-pc-streak-best="${esc(st.id)}" value="${Number(st.best) || 0}" title="Personal best days">
+            </div>
           </div>`).join('')}
-        <button class="btn-ghost" id="pcAddStreak" style="font-size:10.5px;padding:4px 9px">+ Add Streak</button>
+        <button class="btn-ghost" id="pcAddStreak" style="font-size:10.5px;padding:5px 9px">+ Add Streak</button>
+      </div>`;
+  }
+  if (id === 'countdowns') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${(state.countdowns || []).map(cd => `
+          <div class="streak-edit-card">
+            <div class="panel-item-row">
+              <input class="inline-input" data-pc-cd-lbl="${esc(cd.id)}" value="${esc(cd.label)}" placeholder="Event name">
+              <button class="btn-ghost" data-pc-del-cd="${esc(cd.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+            </div>
+            <input class="inline-input" type="date" data-pc-cd-dt="${esc(cd.id)}" value="${esc(cd.date)}" style="padding:4px 7px;font-size:11px">
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddCd" style="font-size:10.5px;padding:5px 9px">+ Add Countdown</button>
+      </div>`;
+  }
+  if (id === 'relationships') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${(state.people || []).map(pp => `
+          <div class="streak-edit-card">
+            <div class="panel-item-row">
+              <input class="inline-input" data-pc-pp-name="${esc(pp.id)}" value="${esc(pp.name)}" placeholder="Name">
+              <button class="btn-ghost" data-pc-del-pp="${esc(pp.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+            </div>
+            <div class="streak-edit-meta">
+              <span>Every</span>
+              <input class="panel-num-inp" type="number" min="1" max="365" data-pc-pp-cad="${esc(pp.id)}" value="${pp.cadenceDays || 7}">
+              <span>days · Last</span>
+              <input class="inline-input" type="date" data-pc-pp-last="${esc(pp.id)}" value="${esc(pp.lastIso || todayIso)}" style="padding:3px 6px;font-size:10.5px">
+            </div>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddPp" style="font-size:10.5px;padding:5px 9px">+ Add Person</button>
+      </div>`;
+  }
+  if (id === 'workout') {
+    const wl = state.workoutLog[todayIso] || [];
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${wl.map(w => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-wo-name="${esc(w.id)}" value="${esc(w.name)}" placeholder="Exercise">
+            <input class="panel-num-inp" style="width:60px" data-pc-wo-sets="${esc(w.id)}" value="${esc(w.sets)}" placeholder="3×10">
+            <button class="btn-ghost" data-pc-del-wo="${esc(w.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddWo" style="font-size:10.5px;padding:4px 9px">+ Add Exercise</button>
+      </div>`;
+  }
+  if (id === 'meetings') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${(state.meetings || []).map(m => `
+          <div class="panel-item-row">
+            <input class="panel-num-inp" style="width:68px;text-align:left" data-pc-mt-who="${esc(m.id)}" value="${esc(m.who)}" placeholder="Who">
+            <input class="inline-input" data-pc-mt-note="${esc(m.id)}" value="${esc(m.note)}" placeholder="Follow-up">
+            <button class="btn-ghost" data-pc-del-mt="${esc(m.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddMt" style="font-size:10.5px;padding:4px 9px">+ Add Follow-up</button>
+      </div>`;
+  }
+  if (id === 'shopping') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${(state.shopping || []).map(it => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-sh-txt="${esc(it.id)}" value="${esc(it.text)}">
+            <button class="btn-ghost" data-pc-del-sh="${esc(it.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <div style="display:flex;gap:5px">
+          <button class="btn-ghost" id="pcAddSh" style="font-size:10.5px;padding:4px 9px;flex:1">+ Add Item</button>
+          <button class="btn-ghost" id="pcClrSh" style="font-size:10.5px;padding:4px 9px">Clear Done</button>
+        </div>
+      </div>`;
+  }
+  if (id === 'top3') {
+    const t3 = state.top3;
+    return `
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${t3.map((it, idx) => `
+          <div class="panel-item-row">
+            <span style="font-size:10.5px;color:var(--accent-bright);font-weight:700;width:12px">${idx+1}</span>
+            <input class="inline-input" data-pc-t3-txt="${idx}" value="${esc(it.text)}" placeholder="Priority ${idx+1}">
+            <input class="panel-num-inp" style="width:62px" data-pc-t3-own="${idx}" value="${esc(it.owner || state.profile.name)}" placeholder="Owner">
+          </div>`).join('')}
+      </div>`;
+  }
+  if (id === 'tasks' || id === 'kanban') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${state.theList.slice(0, 6).map(it => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-ls-txt="${esc(it.id)}" value="${esc(it.text)}">
+            <button class="btn-ghost" data-pc-del-ls="${esc(it.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddTask" style="font-size:10.5px;padding:4px 9px">+ Add Task</button>
       </div>`;
   }
   if (id === 'shutdown') {
@@ -7721,42 +7929,109 @@ function renderPanelContentEditor(p) {
   if (id === 'pace') {
     const fg = getActiveFocusGoal();
     return `
-      <div class="form-field"><label>Focus Goal Title</label><input class="inline-input" id="pcPaceTitle" value="${esc(fg.title || '')}" style="width:100%"></div>
-      <div class="form-field"><label>Key Milestone</label><input class="inline-input" id="pcPaceMs" value="${esc(fg.milestone || '')}" style="width:100%"></div>`;
+      <div class="form-field"><label>Featured Goal</label>
+        <select id="pcPacePick">
+          ${state.goals.map(g => `<option value="${esc(g.id)}" ${g.id === fg.id ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field"><label>Goal Title</label><input class="inline-input" id="pcPaceTitle" value="${esc(fg.title || '')}" style="width:100%"></div>
+      <div class="form-field"><label>Key Milestone</label><input class="inline-input" id="pcPaceMs" value="${esc(fg.milestone || '')}" style="width:100%"></div>
+      <div class="form-field"><label>Progress (<span id="pcPacePctVal">${fg.progress || 0}%</span>)</label><input id="pcPacePct" type="range" min="0" max="100" value="${fg.progress || 0}" style="padding:0;accent-color:var(--accent)"></div>`;
+  }
+  if (id === 'bizgoals') {
+    const bgs = state.goals.filter(g => g.category === 'Business');
+    return `
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${bgs.map(g => `
+          <div class="streak-edit-card">
+            <div class="panel-item-row">
+              <input class="inline-input" data-pc-bg-title="${esc(g.id)}" value="${esc(g.title)}" placeholder="Goal title">
+              <button class="btn-ghost" data-pc-del-bg="${esc(g.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+            </div>
+            <div class="panel-item-row">
+              <input class="inline-input" data-pc-bg-ms="${esc(g.id)}" value="${esc(g.milestone)}" placeholder="Milestone">
+              <select data-pc-bg-prio="${esc(g.id)}" style="padding:4px;font-size:10px;border-radius:7px;background:rgba(0,0,0,0.3);color:var(--text);border:1px solid var(--border)">
+                <option value="high" ${g.priority==='high'?'selected':''}>High</option>
+                <option value="med" ${!g.priority||g.priority==='med'?'selected':''}>Med</option>
+                <option value="low" ${g.priority==='low'?'selected':''}>Low</option>
+              </select>
+            </div>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddBg" style="font-size:10.5px;padding:5px 9px">+ Add Business Goal</button>
+      </div>`;
+  }
+  if (id === 'affirmation') {
+    const customs = state.customAffirmations || [];
+    return `
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn-ghost" id="pcAddAff" style="font-size:10.5px;padding:5px 9px">+ Add Custom Affirmation Page</button>
+        ${customs.map(a => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-aff="${esc(a.id)}" value="${esc(a.text)}">
+            <button class="btn-ghost" data-pc-del-aff="${esc(a.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+      </div>`;
+  }
+  if (id === 'checkin') {
+    return `
+      <div class="form-row" style="margin:0">
+        <div class="form-field"><label>Mood</label>
+          <select id="pcMood">
+            ${['Rough','Low','Okay','Good','Great'].map((m,i)=>`<option value="${i}" ${dLog.mood===i?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field"><label>Energy</label>
+          <select id="pcEnergy">
+            ${['Empty','Low','Steady','High','Full'].map((m,i)=>`<option value="${i}" ${dLog.energy===i?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+      </div>`;
+  }
+  if (id === 'plan') {
+    const evs = eventsForDate(todayIso).filter(e => !e.allDay).slice(0, 6);
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${evs.map(ev => `
+          <div class="panel-item-row">
+            <input class="inline-input" data-pc-ev-title="${esc(ev.id)}" value="${esc(ev.title)}">
+            <button class="btn-ghost" data-pc-del-ev="${esc(ev.id)}" style="padding:3px 7px;font-size:11px;color:#fca5a5">×</button>
+          </div>`).join('')}
+        <button class="btn-ghost" id="pcAddPlanEv" style="font-size:10.5px;padding:4px 9px">+ Add Time Block</button>
+      </div>`;
+  }
+  if (id === 'quickcapture') {
+    return `<button class="btn-ghost" id="pcOpenPrompt" style="width:100%;font-size:11px;padding:6px 10px">✦ Open AI Prompt (⌘K)</button>`;
   }
   return `<div style="font-size:10.5px;color:var(--text-muted);line-height:1.4">Items in this panel can be added, edited, and checked off directly on the card. Rename or restyle this card above &amp; below.</div>`;
 }
 
 function bindPanelContentEditor(tray, p, syncToday) {
-  const bind = (sel, fn) => {
-    const el = tray.querySelector(sel);
-    if (el) el.oninput = (e) => { fn(e.target.value); syncToday(); };
-  };
-  const bindChg = (sel, fn) => {
-    const el = tray.querySelector(sel);
-    if (el) el.onchange = (e) => { fn(e.target.value); syncToday(); };
-  };
+  const todayIso = isoDate(new Date());
+  const dLog = getTodayLog(todayIso);
+  const bind = (sel, fn) => { const el = tray.querySelector(sel); if (el) el.oninput = (e) => { fn(e.target.value); syncToday(); }; };
+  const bindChg = (sel, fn) => { const el = tray.querySelector(sel); if (el) el.onchange = (e) => { fn(e.target.value); syncToday(); }; };
   const id = p.id;
+
   if (id === 'water') {
     bindChg('#pcWaterGoal', v => { state.profile.waterGoal = Math.max(1, Math.min(50, Number(v) || 8)); });
+    bindChg('#pcWaterToday', v => { dLog.water = Math.max(0, Math.min(100, Number(v) || 0)); });
     bind('#pcWaterUnit', v => { state.profile.waterUnit = v.trim() || 'glasses'; });
   } else if (id === 'sleep') {
     bindChg('#pcSleepGoal', v => { state.profile.sleepGoal = Math.max(1, Math.min(16, Number(v) || 8)); });
-    bindChg('#pcSleepToday', v => { state.sleepLog[isoDate(new Date())] = Math.max(0, Math.min(24, Number(v) || 0)); });
+    bindChg('#pcSleepToday', v => { state.sleepLog[todayIso] = Math.max(0, Math.min(24, Number(v) || 0)); });
   } else if (id === 'reading') {
     bind('#pcBookTitle', v => { state.profile.bookTitle = v; });
     bindChg('#pcReadGoal', v => { state.profile.readingGoal = Math.max(1, Math.min(1000, Number(v) || 20)); });
+    bindChg('#pcReadToday', v => { dLog.reading = Math.max(0, Math.min(2000, Number(v) || 0)); });
     bindChg('#pcReadS1', v => { state.profile.readStep1 = Math.max(1, Math.min(100, Number(v) || 1)); });
     bindChg('#pcReadS2', v => { state.profile.readStep2 = Math.max(1, Math.min(200, Number(v) || 5)); });
   } else if (id === 'move') {
     bindChg('#pcMoveGoal', v => { state.profile.moveGoal = Math.max(1, Math.min(600, Number(v) || 30)); });
+    bindChg('#pcMoveToday', v => { dLog.move = Math.max(0, Math.min(1440, Number(v) || 0)); });
     bindChg('#pcMoveS1', v => { state.profile.moveStep1 = Math.max(1, Math.min(180, Number(v) || 5)); });
     bindChg('#pcMoveS2', v => { state.profile.moveStep2 = Math.max(1, Math.min(180, Number(v) || 10)); });
   } else if (id === 'focus') {
-    bindChg('#pcFocusMin', v => {
-      state.profile.focusMin = Math.max(1, Math.min(180, Number(v) || 25));
-      if (!ui.pomoRunning) ui.pomoSeconds = state.profile.focusMin * 60;
-    });
+    bindChg('#pcFocusMin', v => { state.profile.focusMin = Math.max(1, Math.min(180, Number(v) || 25)); if (!ui.pomoRunning) ui.pomoSeconds = state.profile.focusMin * 60; });
     bindChg('#pcBreakMin', v => { state.profile.breakMin = Math.max(1, Math.min(60, Number(v) || 5)); });
   } else if (id === 'breathwork') {
     [0,1,2,3].forEach(i => {
@@ -7769,54 +8044,120 @@ function bindPanelContentEditor(tray, p, syncToday) {
   } else if (id === 'budget') {
     bind('#pcBudCur', v => { state.budget.currency = v.trim() || '$'; });
     bindChg('#pcBudLim', v => { state.budget.dailyLimit = Math.max(1, Number(v) || 75); });
+    tray.querySelectorAll('[data-pc-exp-lbl]').forEach(inp => { inp.oninput = (e) => { const x = state.budget.expenses.find(o => o.id === inp.dataset.pcExpLbl); if (x) { x.label = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-exp-amt]').forEach(inp => { inp.onchange = (e) => { const x = state.budget.expenses.find(o => o.id === inp.dataset.pcExpAmt); if (x) { x.amount = Number(e.target.value) || 0; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-exp]').forEach(b => { b.onclick = () => { state.budget.expenses = state.budget.expenses.filter(o => o.id !== b.dataset.pcDelExp); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddExp'); if (add) add.onclick = () => { state.budget.expenses.unshift({ id: uid('ex'), label: 'Expense', amount: 10, date: todayIso }); syncToday(); renderTray(); };
   } else if (id === 'gratitude') {
     bindChg('#pcGratCnt', v => { state.gratitudeCount = Math.max(1, Math.min(8, Number(v) || 3)); });
   } else if (id === 'journal') {
     bind('#pcJournalPrompt', v => { state.journalPrompt = v; });
+    tray.querySelectorAll('[data-pc-jrn]').forEach(inp => { inp.oninput = (e) => { const idx = Number(inp.dataset.pcJrn); if (state.journal[idx]) { state.journal[idx].text = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-jrn]').forEach(b => { b.onclick = () => { state.journal.splice(Number(b.dataset.pcDelJrn), 1); syncToday(); renderTray(); }; });
   } else if (id === 'hero') {
+    bind('#pcHeroTitle', v => { state.profile.title = v.trim() || 'MY 2027 PLANNER'; applyTheme(); });
     bind('#pcHeroName', v => { state.profile.name = v.trim(); ensureTeamMember(state.profile.name); });
     bindChg('#pcHeroYear', v => { state.profile.targetYear = Math.max(2025, Math.min(2035, Number(v) || 2027)); });
     bindChg('#pcHeroBday', v => { state.profile.birthday = v; });
   } else if (id === 'habits') {
-    tray.querySelectorAll('[data-pc-habit]').forEach(inp => {
-      inp.oninput = (e) => { const h = state.habits.find(x => x.id === inp.dataset.pcHabit); if (h) { h.name = e.target.value; syncToday(); } };
-    });
-    tray.querySelectorAll('[data-pc-del-habit]').forEach(b => {
-      b.onclick = () => { state.habits = state.habits.filter(x => x.id !== b.dataset.pcDelHabit); syncToday(); renderTray(); };
-    });
-    const add = tray.querySelector('#pcAddHabit');
-    if (add) add.onclick = () => { state.habits.push({ id: uid('hb'), name: 'New habit', log: {} }); syncToday(); renderTray(); };
+    tray.querySelectorAll('[data-pc-habit]').forEach(inp => { inp.oninput = (e) => { const h = state.habits.find(x => x.id === inp.dataset.pcHabit); if (h) { h.name = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-habit-chk]').forEach(chk => { chk.onchange = (e) => { const h = state.habits.find(x => x.id === chk.dataset.pcHabitChk); if (h) { if (e.target.checked) h.log[todayIso] = true; else delete h.log[todayIso]; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-habit]').forEach(b => { b.onclick = () => { state.habits = state.habits.filter(x => x.id !== b.dataset.pcDelHabit); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddHabit'); if (add) add.onclick = () => { state.habits.push({ id: uid('hb'), name: 'New habit', log: {} }); syncToday(); renderTray(); };
   } else if (id === 'streaks') {
-    tray.querySelectorAll('[data-pc-streak]').forEach(inp => {
-      inp.oninput = (e) => { const s = state.streaks.find(x => x.id === inp.dataset.pcStreak); if (s) { s.name = e.target.value; syncToday(); } };
+    tray.querySelectorAll('[data-pc-streak]').forEach(inp => { inp.oninput = (e) => { const s = state.streaks.find(x => x.id === inp.dataset.pcStreak); if (s) { s.name = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-streak-days]').forEach(inp => {
+      inp.onchange = (e) => {
+        const s = state.streaks.find(x => x.id === inp.dataset.pcStreakDays);
+        if (s) {
+          const d = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          s.days = d;
+          if (d > (Number(s.best) || 0)) s.best = d;
+          syncToday(); renderTray();
+        }
+      };
     });
-    tray.querySelectorAll('[data-pc-del-streak]').forEach(b => {
-      b.onclick = () => { state.streaks = state.streaks.filter(x => x.id !== b.dataset.pcDelStreak); syncToday(); renderTray(); };
+    tray.querySelectorAll('[data-pc-streak-best]').forEach(inp => {
+      inp.onchange = (e) => {
+        const s = state.streaks.find(x => x.id === inp.dataset.pcStreakBest);
+        if (s) { s.best = Math.max(Number(s.days) || 0, Math.floor(Number(e.target.value) || 0)); syncToday(); }
+      };
     });
+    tray.querySelectorAll('[data-pc-del-streak]').forEach(b => { b.onclick = () => { state.streaks = state.streaks.filter(x => x.id !== b.dataset.pcDelStreak); syncToday(); renderTray(); }; });
     const add = tray.querySelector('#pcAddStreak');
     if (add) add.onclick = () => { state.streaks.push({ id: uid('st'), name: 'New streak', days: 0, best: 0 }); syncToday(); renderTray(); };
+  } else if (id === 'countdowns') {
+    tray.querySelectorAll('[data-pc-cd-lbl]').forEach(inp => { inp.oninput = (e) => { const c = state.countdowns.find(x => x.id === inp.dataset.pcCdLbl); if (c) { c.label = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-cd-dt]').forEach(inp => { inp.onchange = (e) => { const c = state.countdowns.find(x => x.id === inp.dataset.pcCdDt); if (c) { c.date = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-cd]').forEach(b => { b.onclick = () => { state.countdowns = state.countdowns.filter(x => x.id !== b.dataset.pcDelCd); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddCd'); if (add) add.onclick = () => { state.countdowns.push({ id: uid('cd'), label: 'New milestone', date: isoDate(addDays(new Date(), 30)) }); syncToday(); renderTray(); };
+  } else if (id === 'relationships') {
+    tray.querySelectorAll('[data-pc-pp-name]').forEach(inp => { inp.oninput = (e) => { const pp = state.people.find(x => x.id === inp.dataset.pcPpName); if (pp) { pp.name = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-pp-cad]').forEach(inp => { inp.onchange = (e) => { const pp = state.people.find(x => x.id === inp.dataset.pcPpCad); if (pp) { pp.cadenceDays = Math.max(1, Number(e.target.value) || 7); syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-pp-last]').forEach(inp => { inp.onchange = (e) => { const pp = state.people.find(x => x.id === inp.dataset.pcPpLast); if (pp) { pp.lastIso = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-pp]').forEach(b => { b.onclick = () => { state.people = state.people.filter(x => x.id !== b.dataset.pcDelPp); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddPp'); if (add) add.onclick = () => { state.people.push({ id: uid('pp'), name: 'New contact', cadenceDays: 7, lastIso: todayIso }); syncToday(); renderTray(); };
+  } else if (id === 'workout') {
+    tray.querySelectorAll('[data-pc-wo-name]').forEach(inp => { inp.oninput = (e) => { const w = (state.workoutLog[todayIso] || []).find(x => x.id === inp.dataset.pcWoName); if (w) { w.name = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-wo-sets]').forEach(inp => { inp.oninput = (e) => { const w = (state.workoutLog[todayIso] || []).find(x => x.id === inp.dataset.pcWoSets); if (w) { w.sets = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-wo]').forEach(b => { b.onclick = () => { state.workoutLog[todayIso] = (state.workoutLog[todayIso] || []).filter(x => x.id !== b.dataset.pcDelWo); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddWo'); if (add) add.onclick = () => { if (!state.workoutLog[todayIso]) state.workoutLog[todayIso] = []; state.workoutLog[todayIso].push({ id: uid('wo'), name: 'Exercise', sets: '3×10', done: false }); syncToday(); renderTray(); };
+  } else if (id === 'meetings') {
+    tray.querySelectorAll('[data-pc-mt-who]').forEach(inp => { inp.oninput = (e) => { const m = state.meetings.find(x => x.id === inp.dataset.pcMtWho); if (m) { m.who = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-mt-note]').forEach(inp => { inp.oninput = (e) => { const m = state.meetings.find(x => x.id === inp.dataset.pcMtNote); if (m) { m.note = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-mt]').forEach(b => { b.onclick = () => { state.meetings = state.meetings.filter(x => x.id !== b.dataset.pcDelMt); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddMt'); if (add) add.onclick = () => { state.meetings.unshift({ id: uid('mt'), who: 'Team', note: 'Follow up', done: false }); syncToday(); renderTray(); };
+  } else if (id === 'shopping') {
+    tray.querySelectorAll('[data-pc-sh-txt]').forEach(inp => { inp.oninput = (e) => { const s = state.shopping.find(x => x.id === inp.dataset.pcShTxt); if (s) { s.text = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-sh]').forEach(b => { b.onclick = () => { state.shopping = state.shopping.filter(x => x.id !== b.dataset.pcDelSh); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddSh'); if (add) add.onclick = () => { state.shopping.unshift({ id: uid('sh'), text: 'New item', done: false }); syncToday(); renderTray(); };
+    const clr = tray.querySelector('#pcClrSh'); if (clr) clr.onclick = () => { state.shopping = state.shopping.filter(x => !x.done); syncToday(); renderTray(); };
+  } else if (id === 'top3') {
+    const t3 = state.top3;
+    tray.querySelectorAll('[data-pc-t3-txt]').forEach(inp => { inp.oninput = (e) => { const i = Number(inp.dataset.pcT3Txt); if (t3[i]) { t3[i].text = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-t3-own]').forEach(inp => { inp.oninput = (e) => { const i = Number(inp.dataset.pcT3Own); if (t3[i]) { t3[i].owner = e.target.value; syncToday(); } }; });
+  } else if (id === 'tasks' || id === 'kanban') {
+    tray.querySelectorAll('[data-pc-ls-txt]').forEach(inp => { inp.oninput = (e) => { const t = state.theList.find(x => x.id === inp.dataset.pcLsTxt); if (t) { t.text = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-ls]').forEach(b => { b.onclick = () => { state.theList = state.theList.filter(x => x.id !== b.dataset.pcDelLs); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddTask'); if (add) add.onclick = () => { state.theList.unshift({ id: uid('ls'), text: 'New task', priority: 'med', owner: state.profile.name, status: 'todo', done: false }); syncToday(); renderTray(); };
   } else if (id === 'shutdown') {
-    tray.querySelectorAll('[data-pc-sd]').forEach(inp => {
-      inp.oninput = (e) => { const idx = Number(inp.dataset.pcSd); if (state.shutdownSteps[idx]) { state.shutdownSteps[idx].lbl = e.target.value; syncToday(); } };
-    });
-    tray.querySelectorAll('[data-pc-del-sd]').forEach(b => {
-      b.onclick = () => { if (state.shutdownSteps.length <= 1) return; state.shutdownSteps.splice(Number(b.dataset.pcDelSd), 1); syncToday(); renderTray(); };
-    });
-    const add = tray.querySelector('#pcAddSd');
-    if (add) add.onclick = () => { state.shutdownSteps.push({ k: uid('sd'), lbl: 'New checklist step' }); syncToday(); renderTray(); };
+    tray.querySelectorAll('[data-pc-sd]').forEach(inp => { inp.oninput = (e) => { const idx = Number(inp.dataset.pcSd); if (state.shutdownSteps[idx]) { state.shutdownSteps[idx].lbl = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-sd]').forEach(b => { b.onclick = () => { if (state.shutdownSteps.length <= 1) return; state.shutdownSteps.splice(Number(b.dataset.pcDelSd), 1); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddSd'); if (add) add.onclick = () => { state.shutdownSteps.push({ k: uid('sd'), lbl: 'New checklist step' }); syncToday(); renderTray(); };
   } else if (id === 'meals') {
-    tray.querySelectorAll('[data-pc-meal]').forEach(inp => {
-      inp.oninput = (e) => { const idx = Number(inp.dataset.pcMeal); state.mealSlots[idx] = e.target.value; syncToday(); };
-    });
-    tray.querySelectorAll('[data-pc-del-meal]').forEach(b => {
-      b.onclick = () => { if (state.mealSlots.length <= 1) return; state.mealSlots.splice(Number(b.dataset.pcDelMeal), 1); syncToday(); renderTray(); };
-    });
-    const add = tray.querySelector('#pcAddMeal');
-    if (add) add.onclick = () => { state.mealSlots.push('New meal'); syncToday(); renderTray(); };
+    tray.querySelectorAll('[data-pc-meal]').forEach(inp => { inp.oninput = (e) => { const idx = Number(inp.dataset.pcMeal); state.mealSlots[idx] = e.target.value; syncToday(); }; });
+    tray.querySelectorAll('[data-pc-del-meal]').forEach(b => { b.onclick = () => { if (state.mealSlots.length <= 1) return; state.mealSlots.splice(Number(b.dataset.pcDelMeal), 1); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddMeal'); if (add) add.onclick = () => { state.mealSlots.push('New meal'); syncToday(); renderTray(); };
   } else if (id === 'pace') {
+    bindChg('#pcPacePick', gid => { state.goals.forEach(g => g.isFocus = (g.id === gid)); renderTray(); });
     const fg = getActiveFocusGoal();
     bind('#pcPaceTitle', v => { fg.title = v; });
     bind('#pcPaceMs', v => { fg.milestone = v; });
+    const pct = tray.querySelector('#pcPacePct');
+    if (pct) pct.oninput = (e) => { fg.progress = Number(e.target.value) || 0; const lbl = tray.querySelector('#pcPacePctVal'); if (lbl) lbl.textContent = `${fg.progress}%`; syncToday(); };
+  } else if (id === 'bizgoals') {
+    tray.querySelectorAll('[data-pc-bg-title]').forEach(inp => { inp.oninput = (e) => { const g = state.goals.find(x => x.id === inp.dataset.pcBgTitle); if (g) { g.title = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-bg-ms]').forEach(inp => { inp.oninput = (e) => { const g = state.goals.find(x => x.id === inp.dataset.pcBgMs); if (g) { g.milestone = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-bg-prio]').forEach(sel => { sel.onchange = (e) => { const g = state.goals.find(x => x.id === sel.dataset.pcBgPrio); if (g) { g.priority = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-bg]').forEach(b => { b.onclick = () => { state.goals = state.goals.filter(x => x.id !== b.dataset.pcDelBg); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddBg'); if (add) add.onclick = () => { state.goals.push({ id: uid('gl'), title: 'New business goal', milestone: 'First milestone', category: 'Business', priority: 'med', owner: state.profile.name, done: false, progress: 0, isFocus: false }); syncToday(); renderTray(); };
+  } else if (id === 'affirmation') {
+    const add = tray.querySelector('#pcAddAff'); if (add) add.onclick = () => document.querySelector('[data-act="aff-add"]')?.click();
+    tray.querySelectorAll('[data-pc-aff]').forEach(inp => { inp.oninput = (e) => { const a = state.customAffirmations.find(x => x.id === inp.dataset.pcAff); if (a) { a.text = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-aff]').forEach(b => { b.onclick = () => { state.customAffirmations = state.customAffirmations.filter(x => x.id !== b.dataset.pcDelAff); syncToday(); renderTray(); }; });
+  } else if (id === 'checkin') {
+    bindChg('#pcMood', v => { dLog.mood = Number(v); });
+    bindChg('#pcEnergy', v => { dLog.energy = Number(v); });
+  } else if (id === 'plan') {
+    tray.querySelectorAll('[data-pc-ev-title]').forEach(inp => { inp.oninput = (e) => { const ev = state.events.find(x => x.id === inp.dataset.pcEvTitle); if (ev) { ev.title = e.target.value; syncToday(); } }; });
+    tray.querySelectorAll('[data-pc-del-ev]').forEach(b => { b.onclick = () => { state.events = state.events.filter(x => x.id !== b.dataset.pcDelEv); syncToday(); renderTray(); }; });
+    const add = tray.querySelector('#pcAddPlanEv'); if (add) add.onclick = () => {
+      const slot = Math.min(1260, Math.ceil((new Date().getHours()*60 + 30)/30)*30);
+      state.events.push({ id: uid('ev'), title: 'Focus block', date: todayIso, startMin: slot, duration: 45, repeat: 'none', style: 'accent', allDay: false });
+      syncToday(); renderTray();
+    };
+  } else if (id === 'quickcapture') {
+    const op = tray.querySelector('#pcOpenPrompt'); if (op) op.onclick = () => openCommandPalette();
   }
 }
 
@@ -7994,7 +8335,7 @@ function triggerIcsImport() {
 }
 
 document.getElementById('trayOpenBtn').addEventListener('click', toggleTray);
-const cob = document.getElementById('coffeeOpenBtn'); if (cob) cob.addEventListener('click', openCoffeeModal);
+const hdb = document.getElementById('headerDownloadBtn'); if (hdb) hdb.addEventListener('click', () => openDownloadModal(true));
 const tcb = document.getElementById('todayCoffeeBtn'); if (tcb) tcb.addEventListener('click', openCoffeeModal);
 
 function openTaskEditor(taskId, todayIso) {
@@ -8380,10 +8721,49 @@ function bindTodayEvents(todayIso) {
     else if (act === 'slip-streak') {
       const st = state.streaks.find(x => x.id === btn.dataset.id);
       if (st) { const prev = st.days; st.days = 0; saveState(); renderToday(); showToast(`Reset "${st.name}"`, () => { st.days = prev; saveState(); renderToday(); }); }
+    } else if (act === 'inc-streak') {
+      const st = state.streaks.find(x => x.id === btn.dataset.id);
+      if (st) {
+        const prev = st.days, prevBest = st.best;
+        st.days = (Number(st.days) || 0) + 1;
+        if (st.days > (Number(st.best) || 0)) st.best = st.days;
+        saveState(); renderToday();
+        showToast(`🔥 "${st.name}" → ${st.days} days`, () => { st.days = prev; st.best = prevBest; saveState(); renderToday(); });
+      }
+    } else if (act === 'edit-streak') {
+      const st = state.streaks.find(x => x.id === btn.dataset.id);
+      if (st) openStreakEditModal(st);
     } else if (act === 'add-streak') {
-      openModal(`<h3 class="display" style="font-size:26px;margin:0 0 12px">NEW STREAK</h3><input class="modal-title-input" id="newStreakName" placeholder="e.g. Zero caffeine after 2pm" autofocus><div class="modal-actions"><button class="btn-ghost" data-close>Cancel</button><button class="btn-accent" id="saveStreakBtn">Start streak</button></div>`, (el, close) => {
+      openModal(`
+        <h3 class="display" style="font-size:26px;margin:0 0 12px">NEW STREAK</h3>
+        <div class="form-field" style="margin-bottom:10px">
+          <label>Streak Name</label>
+          <input class="modal-title-input" id="newStreakName" placeholder="e.g. Zero caffeine after 2pm" autofocus style="margin:0">
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="form-field">
+            <label>Starting Days (already at)</label>
+            <input id="newStreakDays" type="number" min="0" max="9999" value="0">
+          </div>
+          <div class="form-field">
+            <label>Personal Best (optional)</label>
+            <input id="newStreakBest" type="number" min="0" max="9999" placeholder="Auto">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-ghost" data-close>Cancel</button>
+          <button class="btn-accent" id="saveStreakBtn">Save streak</button>
+        </div>`, (el, close) => {
         el.querySelector('[data-close]').onclick = close;
-        const submit = () => { const v = el.querySelector('#newStreakName').value.trim(); if (!v) return; state.streaks.push({ id: uid('st'), name: v, days: 0, best: 0 }); saveState(); close(); renderToday(); };
+        const submit = () => {
+          const v = el.querySelector('#newStreakName').value.trim(); if (!v) return;
+          const d = Math.max(0, Math.floor(Number(el.querySelector('#newStreakDays').value) || 0));
+          const rawB = el.querySelector('#newStreakBest').value.trim();
+          const b = rawB === '' ? d : Math.max(d, Math.floor(Number(rawB) || 0));
+          state.streaks.push({ id: uid('st'), name: v, days: d, best: b });
+          saveState(); close(); renderToday();
+          if (ui.trayOpen && ui.trayTab === 'customize' && ui.trayPanelId === 'streaks') renderTray();
+        };
         el.querySelector('#saveStreakBtn').onclick = submit;
         el.querySelector('#newStreakName').onkeydown = ev => { if (ev.key === 'Enter') submit(); };
       });
@@ -8434,6 +8814,20 @@ function bindTodayEvents(todayIso) {
           if (!l || !d) return;
           state.countdowns.push({ id: uid('cd'), label: l, date: d });
           saveState(); close(); renderToday();
+        };
+      });
+    } else if (act === 'edit-countdown') {
+      const cd = state.countdowns.find(x => x.id === btn.dataset.id);
+      if (cd) openModal(`
+        <h3 class="display" style="font-size:26px;margin:0 0 10px">EDIT COUNTDOWN</h3>
+        <input class="modal-title-input" id="ecdLbl" value="${esc(cd.label)}" autofocus>
+        <div class="form-field" style="margin-bottom:10px"><label>Target Date</label><input type="date" id="ecdDt" value="${esc(cd.date)}"></div>
+        <div class="modal-actions"><button class="btn-ghost" data-close>Cancel</button><button class="btn-accent" id="ecdSave">Save</button></div>`, (el, close) => {
+        el.querySelector('[data-close]').onclick = close;
+        el.querySelector('#ecdSave').onclick = () => {
+          const l = el.querySelector('#ecdLbl').value.trim(), d = el.querySelector('#ecdDt').value;
+          if (!l || !d) return;
+          cd.label = l; cd.date = d; saveState(); close(); renderToday();
         };
       });
     } else if (act === 'del-countdown') { state.countdowns = state.countdowns.filter(x => x.id !== btn.dataset.id); saveState(); renderToday(); }
