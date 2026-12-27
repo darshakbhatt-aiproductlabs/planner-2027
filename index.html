@@ -2801,7 +2801,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   justify-content: center;
   text-align: center;
   user-select: none;
-  cursor: pointer;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  cursor: grab;
   transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .mm-hub {
@@ -2901,9 +2904,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   color: var(--text-muted);
   margin-left: 2px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.15s ease;
 }
-.mm-branch:hover .mm-del, .mm-branch.selected .mm-del { opacity: 1; }
+.mm-branch:hover .mm-del, .mm-branch.selected .mm-del { opacity: 1; pointer-events: auto; }
 .mm-del:hover { color: var(--danger); }
 .mm-edit-input {
   background: transparent;
@@ -4220,11 +4224,13 @@ body.tray-open-left  .app { padding-left: 378px; }
   color: var(--accent-bright);
   margin-left: 2px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.14s ease, transform 0.14s ease;
 }
 .mm-branch:hover .mm-node-add-sub,
 .mm-branch.selected .mm-node-add-sub,
-.mm-cat:hover .mm-node-add-sub { opacity: 1; }
+.mm-cat:hover .mm-node-add-sub,
+.mm-cat.selected .mm-node-add-sub { opacity: 1; pointer-events: auto; }
 .mm-node-add-sub:hover { transform: scale(1.18); background: var(--accent); color: var(--accent-text); }
 .mm-branch.custom-tint { border-color: var(--mm-tint); box-shadow: 0 0 18px color-mix(in srgb, var(--mm-tint) 38%, transparent); }
 .mm-cat.selected { border-color: #fff; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45), var(--glow-strong); }
@@ -4874,6 +4880,201 @@ html, body {
     height: 56dvh;
     min-height: 380px;
   }
+}
+
+/* =========================================================
+   MIND MAPS FULLSCREEN EXPAND & LANDSCAPE ROTATE MODE
+   ========================================================= */
+.mm-fs-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.mm-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(8, 14, 20, 0.86);
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.mm-fs-btn:hover,
+.mm-fs-btn.active {
+  background: rgba(var(--accent-rgb), 0.24);
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+.mm-fs-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 32;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(8, 14, 20, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
+  max-width: 48%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.mm-is-fullscreen {
+  overflow: hidden !important;
+}
+body.mm-is-fullscreen .topbar,
+body.mm-is-fullscreen .nav-pills,
+body.mm-is-fullscreen .maps-subnav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.maps-canvas-card.mm-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  z-index: 220 !important;
+  margin: 0 !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.20), transparent 52%),
+    var(--bg) !important;
+}
+.maps-canvas-card.mm-fullscreen .mm-fs-bar {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.maps-canvas-card.mm-fullscreen .mm-fs-badge {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+.maps-canvas-card.mm-fullscreen .maps-footer {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+}
+.maps-canvas-card.mm-fullscreen .mm-action-bar {
+  top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+}
+
+/* Simulated Landscape Mode for iOS Safari / devices without orientation.lock */
+.maps-canvas-card.mm-rotated {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  border-radius: 0 !important;
+  border: none !important;
+  z-index: 230 !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.20), transparent 52%),
+    var(--bg) !important;
+}
+.maps-canvas-card.mm-rotated .maps-hint {
+  display: none !important;
+}
+
+/* Bigger Mind Map canvas & crisp single-row header when phone is physically turned to landscape */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app {
+    padding: 5px 10px 14px !important;
+    gap: 6px !important;
+  }
+  .topbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 8px !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(6, 13, 19, 0.92) !important;
+  }
+  .brand { flex: 0 0 auto !important; gap: 6px !important; }
+  .brand-title { display: none !important; }
+  .nav-pills {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    padding: 3px !important;
+    gap: 2px !important;
+  }
+  .nav-tab {
+    flex-direction: row !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+  .nav-tab svg { width: 13px !important; height: 13px !important; }
+  .clock-text, .cmd-kbd { display: none !important; }
+  .dl-head-btn, .tray-btn, .cmd-trigger {
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+    height: 28px !important;
+  }
+  .maps-shell {
+    min-height: 0 !important;
+    flex: none !important;
+    gap: 6px !important;
+  }
+  .maps-subnav {
+    padding: 6px 10px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .maps-subnav::-webkit-scrollbar { display: none; }
+  .maps-subnav > * { flex-shrink: 0; }
+  .maps-canvas-card {
+    flex: none !important;
+    height: calc(100dvh - 118px) !important;
+    min-height: 230px !important;
+    max-height: none !important;
+  }
+  .maps-hint {
+    display: none !important;
+  }
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  #mmRotateBtn { display: none; }
 }
 </style>
 </head>
@@ -5756,6 +5957,8 @@ let ui = {
   trayPanelId: 'affirmation',
   mmShowSubOnAll: true,
   mmNeedsFit: true,
+  mmFullscreen: false,
+  mmRotated: false,
   mmSelectedCatId: null,
   mmUndoStack: [],
 };
@@ -9930,13 +10133,17 @@ function renderMaps() {
     nodesHtml += renderBranchNode(node, x, y, depth);
 
     if (!node.collapsed && node.children && node.children.length) {
+      // Expand outward based on the parent's actual side so dragged nodes never shoot backwards across the hub!
+      const childDir = (parentId === 'hub' && typeof node.x === 'number')
+        ? (node.x >= 0 ? 1 : -1)
+        : (x >= parentX ? 1 : -1);
       const unitH = 44;
       const totalUnits = node.children.reduce((s, c) => s + countLeaves(c), 0);
       let cursor = y - (totalUnits * unitH) / 2;
       node.children.forEach(kid => {
         const u = countLeaves(kid);
         const ky = cursor + (u * unitH) / 2;
-        placeSubtree(kid, x, y, node.id, dir, depth + 1, ky);
+        placeSubtree(kid, x, y, node.id, childDir, depth + 1, ky);
         cursor += u * unitH;
       });
     }
@@ -10042,9 +10249,17 @@ function renderMaps() {
     }
   }
 
+  const isFs = !!(ui.mmFullscreen || ui.mmRotated);
+  document.body.classList.toggle('mm-is-fullscreen', isFs);
+
   shell.innerHTML = `
     <div class="card maps-subnav">${subnavHtml}</div>
-    <div class="card maps-canvas-card">
+    <div class="card maps-canvas-card ${isFs ? 'mm-fullscreen' : ''} ${ui.mmRotated ? 'mm-rotated' : ''}" id="mapsCanvasCard">
+      ${isFs ? `<div class="mm-fs-badge">${activeMap ? esc(activeMap.title) : 'All Maps'}</div>` : ''}
+      <div class="mm-fs-bar">
+        <button class="mm-fs-btn ${ui.mmRotated ? 'active' : ''}" id="mmRotateBtn" title="Rotate between portrait & landscape">↻ ${ui.mmRotated ? 'Portrait' : 'Landscape'}</button>
+        <button class="mm-fs-btn ${isFs ? 'active' : ''}" id="mmExpandBtn" title="${isFs ? 'Exit fullscreen' : 'Expand mind map to fullscreen'}">${isFs ? '✕ Exit' : '⤢ Fullscreen'}</button>
+      </div>
       <div class="maps-viewport" id="mapsViewport">
         <div class="maps-stage" id="mapsStage" style="transform: translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})">
           <svg class="maps-svg" viewBox="0 0 2400 1600">${linesSvg}</svg>
@@ -10053,7 +10268,7 @@ function renderMaps() {
       </div>
       ${actionBarHtml}
       <div class="maps-footer">
-        <div class="maps-hint">Click any node for edit controls (<strong>+ Sub-node</strong>, <strong>+ Sibling</strong>, <strong>Rename</strong>, <strong>Color</strong>, <strong>Delete</strong>). Drag nodes or pan canvas. Scroll to zoom.</div>
+        <div class="maps-hint">Drag any node or sub-node freely. Click for controls (<strong>+ Sub-node</strong>, <strong>Rename</strong>, <strong>Color</strong>, <strong>Delete</strong>). Pinch or scroll to zoom.</div>
         <div class="maps-zoom">
           <button id="mmResetLayout" title="Reset nodes to auto layout">reset</button>
           <button id="mmZoomOut">−</button>
@@ -10068,7 +10283,14 @@ function renderMaps() {
   if (ui.mmNeedsFit) {
     ui.mmNeedsFit = false;
     applyMapAutoFit();
+    setTimeout(() => applyMapAutoFit(), 100);
   }
+}
+
+function mmScreenToLocalDelta(dx, dy) {
+  // When .mm-rotated applies CSS rotate(90deg) clockwise:
+  // local +X points down (+screenY), local +Y points left (-screenX).
+  return ui.mmRotated ? { dx: dy, dy: -dx } : { dx, dy };
 }
 
 function applyMapAutoFit() {
@@ -10077,47 +10299,40 @@ function applyMapAutoFit() {
   if (!vp || !stage) return;
   const nodes = stage.querySelectorAll('.mm-node');
   if (!nodes.length) return;
-  // Reset transform temporarily to measure true unscaled node offsets/sizes
-  const prevT = stage.style.transform;
-  stage.style.transform = 'translate(0px, 0px) scale(1)';
-  const vpRect = vp.getBoundingClientRect();
+  // Use layout dimensions (clientWidth/Height & style.left/top + offsetWidth/Height)
+  // so auto-fit is 100% accurate even inside CSS rotate(90deg) landscape mode!
+  const vpW = vp.clientWidth;
+  const vpH = vp.clientHeight;
+  if (!vpW || !vpH) return;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   nodes.forEach(n => {
-    const r = n.getBoundingClientRect();
-    const x1 = r.left - vpRect.left;
-    const y1 = r.top - vpRect.top;
-    const x2 = x1 + r.width;
-    const y2 = y1 + r.height;
-    if (x1 < minX) minX = x1;
-    if (y1 < minY) minY = y1;
-    if (x2 > maxX) maxX = x2;
-    if (y2 > maxY) maxY = y2;
+    const cx = parseFloat(n.style.left) || 0;
+    const cy = parseFloat(n.style.top) || 0;
+    const hw = (n.offsetWidth || 100) / 2;
+    const hh = (n.offsetHeight || 36) / 2;
+    if (cx - hw < minX) minX = cx - hw;
+    if (cy - hh < minY) minY = cy - hh;
+    if (cx + hw > maxX) maxX = cx + hw;
+    if (cy + hh > maxY) maxY = cy + hh;
   });
   const bw = Math.max(100, maxX - minX);
   const bh = Math.max(100, maxY - minY);
-  const isNarrow = vpRect.width < 640;
-  const padX = isNarrow ? 14 : 48;
-  const padTop = isNarrow ? 44 : 82;
-  const padBot = isNarrow ? 48 : 58;
-  const availW = Math.max(140, vpRect.width - padX * 2);
-  const availH = Math.max(140, vpRect.height - padTop - padBot);
-  const minZoom = isNarrow ? 0.22 : 0.42;
-  const zoom = Math.max(minZoom, Math.min(1.05, +(Math.min(availW / bw, availH / bh)).toFixed(2)));
+  const isNarrow = vpW < 640;
+  const isShort = vpH < 420;
+  const padX = isNarrow ? 16 : (isShort ? 20 : 48);
+  const padTop = isShort ? 40 : (isNarrow ? 50 : 78);
+  const padBot = isShort ? 38 : (isNarrow ? 52 : 60);
+  const availW = Math.max(140, vpW - padX * 2);
+  const availH = Math.max(120, vpH - padTop - padBot);
+  const minZoom = (isNarrow || isShort) ? 0.22 : 0.36;
+  const zoom = Math.max(minZoom, Math.min(1.08, +(Math.min(availW / bw, availH / bh)).toFixed(2)));
   const contentCx = (minX + maxX) / 2;
   const contentCy = (minY + maxY) / 2;
-  const vpCx = vpRect.width / 2;
-  const vpCy = padTop + availH / 2;
+  const targetCyOffset = (padTop - padBot) / 2;
   ui.mapZoom = zoom;
-  // Adjust around stage center (vpRect.width/2, vpRect.height/2)
-  const scx = vpRect.width / 2;
-  const scy = vpRect.height / 2;
-  ui.mapPanX = Math.round(vpCx - scx - (contentCx - scx) * zoom);
-  ui.mapPanY = Math.round(vpCy - scy - (contentCy - scy) * zoom);
-  if (Number.isFinite(ui.mapPanX) && Number.isFinite(ui.mapPanY)) {
-    stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
-  } else {
-    stage.style.transform = prevT;
-  }
+  ui.mapPanX = Math.round(-contentCx * zoom);
+  ui.mapPanY = Math.round(targetCyOffset - contentCy * zoom);
+  stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
 }
 
 function renderBranchNode(node, x, y, depth) {
@@ -10269,36 +10484,58 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     const mapObj = state.mindMaps.find(m => m.id === mapId);
     if (!mapObj) return;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('[data-cat-add-sub]')) return;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('[data-cat-add-sub]')) return;
       e.stopPropagation();
+      const pid = e.pointerId;
       const startX = e.clientX, startY = e.clientY;
       const startPos = { ...(nodePositions[mapId] || { x: 0, y: 0 }) };
-      let moved = false;
-      el.setPointerCapture(e.pointerId);
+      // Snapshot visible child positions so dragging a category carries its branch cluster cleanly
+      const childSnapshots = (mapObj.children || [])
+        .filter(k => nodePositions[k.id])
+        .map(k => ({
+          node: k,
+          startX: nodePositions[k.id].x,
+          startY: nodePositions[k.id].y,
+          el: stage.querySelector(`[data-node-id="${CSS.escape(k.id)}"]`),
+        }));
+      let moved = false, undoPushed = false;
+      try { el.setPointerCapture(pid); } catch {}
       const onMove = (me) => {
-        const dx = (me.clientX - startX) / ui.mapZoom;
-        const dy = (me.clientY - startY) / ui.mapZoom;
-        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 5) return;
+        if (me.pointerId !== pid) return;
+        const rawDist = Math.hypot(me.clientX - startX, me.clientY - startY);
+        if (!moved && rawDist < 4) return;
+        if (!undoPushed) { pushMmUndo(); undoPushed = true; }
         moved = true;
         el.classList.add('mm-dragging');
+        const loc = mmScreenToLocalDelta(me.clientX - startX, me.clientY - startY);
+        const dx = loc.dx / ui.mapZoom;
+        const dy = loc.dy / ui.mapZoom;
         const nx = Math.round(startPos.x + dx), ny = Math.round(startPos.y + dy);
         el.style.left = `${nx}px`; el.style.top = `${ny}px`;
         nodePositions[mapId].x = nx; nodePositions[mapId].y = ny;
         mapObj.ox = nx; mapObj.oy = ny;
         updateEdge(mapId);
-        (mapObj.children || []).forEach(k => updateEdge(k.id));
+        childSnapshots.forEach(cs => {
+          const cx = Math.round(cs.startX + dx), cy = Math.round(cs.startY + dy);
+          nodePositions[cs.node.id].x = cx; nodePositions[cs.node.id].y = cy;
+          cs.node.x = cx; cs.node.y = cy;
+          if (cs.el) { cs.el.style.left = `${cx}px`; cs.el.style.top = `${cy}px`; }
+          updateEdge(cs.node.id);
+        });
       };
-      const onUp = () => {
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerup', onUp);
-        el.removeEventListener('pointercancel', onUp);
+      const onUp = (ue) => {
+        if (ue && ue.pointerId !== undefined && ue.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        try { el.releasePointerCapture(pid); } catch {}
         el.classList.remove('mm-dragging');
         if (moved) saveState();
         else { ui.mmSelectedCatId = mapId; ui.selectedNodeId = null; renderMaps(); }
       };
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerup', onUp);
-      el.addEventListener('pointercancel', onUp);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
     el.ondblclick = (e) => {
       e.stopPropagation();
@@ -10350,24 +10587,29 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     };
   });
 
-  // Draggable branch & sub-branch nodes
+  // Draggable branch & sub-branch nodes (works freely on mouse, touch, pen & rotated landscape!)
   document.querySelectorAll('[data-node-id]').forEach(el => {
     const nid = el.dataset.nodeId;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('input') || e.target.closest('[data-check-node]') || e.target.closest('[data-del-node]') || e.target.closest('[data-quick-sub]') || e.target.closest('[data-collapse-node]')) return;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('input') || e.target.closest('[data-check-node]') || e.target.closest('[data-del-node]') || e.target.closest('[data-quick-sub]') || e.target.closest('[data-collapse-node]')) return;
       const found = findNodeAcrossAll(nid);
       if (!found) return;
       e.stopPropagation();
+      const pid = e.pointerId;
       const startX = e.clientX, startY = e.clientY;
       const startPos = { ...(nodePositions[nid] || { x: 0, y: 0 }) };
-      let moved = false;
-      el.setPointerCapture(e.pointerId);
+      let moved = false, undoPushed = false;
+      try { el.setPointerCapture(pid); } catch {}
       const onMove = (me) => {
-        const dx = (me.clientX - startX) / ui.mapZoom;
-        const dy = (me.clientY - startY) / ui.mapZoom;
-        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 5) return;
+        if (me.pointerId !== pid) return;
+        const rawDist = Math.hypot(me.clientX - startX, me.clientY - startY);
+        if (!moved && rawDist < 4) return;
+        if (!undoPushed) { pushMmUndo(); undoPushed = true; }
         moved = true;
         el.classList.add('mm-dragging');
+        const loc = mmScreenToLocalDelta(me.clientX - startX, me.clientY - startY);
+        const dx = loc.dx / ui.mapZoom;
+        const dy = loc.dy / ui.mapZoom;
         const nx = Math.round(startPos.x + dx), ny = Math.round(startPos.y + dy);
         el.style.left = `${nx}px`; el.style.top = `${ny}px`;
         nodePositions[nid].x = nx; nodePositions[nid].y = ny;
@@ -10375,17 +10617,19 @@ function bindMapEvents(activeMap, nodePositions = {}) {
         updateEdge(nid);
         (found.node.children || []).forEach(k => updateEdge(k.id));
       };
-      const onUp = () => {
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerup', onUp);
-        el.removeEventListener('pointercancel', onUp);
+      const onUp = (ue) => {
+        if (ue && ue.pointerId !== undefined && ue.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        try { el.releasePointerCapture(pid); } catch {}
         el.classList.remove('mm-dragging');
         if (moved) saveState();
         else { ui.selectedNodeId = nid; ui.mmSelectedCatId = null; renderMaps(); }
       };
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerup', onUp);
-      el.addEventListener('pointercancel', onUp);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
     el.ondblclick = (e) => {
       e.stopPropagation();
@@ -10469,28 +10713,121 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     });
   }
 
-  // Pan & Zoom canvas background
+  // Pan & 2-Finger Pinch-to-Zoom canvas background (supports rotated landscape too!)
+  const activePtrs = new Map();
   let panning = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  let pinchStartDist = 0, pinchStartZoom = 1;
+  const applyStageTransform = () => {
+    stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
+  };
   vp.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.mm-node') || e.target.closest('.mm-action-bar')) return;
-    panning = true; sx = e.clientX; sy = e.clientY; ox = ui.mapPanX; oy = ui.mapPanY;
-    vp.classList.add('panning');
-    vp.setPointerCapture(e.pointerId);
+    if (e.target.closest('.mm-node') || e.target.closest('.mm-action-bar') || e.target.closest('.mm-fs-bar')) return;
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { vp.setPointerCapture(e.pointerId); } catch {}
+    if (activePtrs.size === 2) {
+      panning = false;
+      const pts = [...activePtrs.values()];
+      pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      pinchStartZoom = ui.mapZoom;
+    } else if (activePtrs.size === 1) {
+      panning = true; sx = e.clientX; sy = e.clientY; ox = ui.mapPanX; oy = ui.mapPanY;
+      vp.classList.add('panning');
+    }
   });
   vp.addEventListener('pointermove', (e) => {
+    if (!activePtrs.has(e.pointerId)) return;
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePtrs.size === 2 && pinchStartDist > 0) {
+      const pts = [...activePtrs.values()];
+      const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      ui.mapZoom = Math.max(0.22, Math.min(2.6, +(pinchStartZoom * (d / pinchStartDist)).toFixed(2)));
+      applyStageTransform();
+      return;
+    }
     if (!panning) return;
-    ui.mapPanX = ox + (e.clientX - sx);
-    ui.mapPanY = oy + (e.clientY - sy);
-    stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
+    const loc = mmScreenToLocalDelta(e.clientX - sx, e.clientY - sy);
+    ui.mapPanX = ox + loc.dx;
+    ui.mapPanY = oy + loc.dy;
+    applyStageTransform();
   });
-  const endPan = () => { panning = false; vp.classList.remove('panning'); };
+  const endPan = (e) => {
+    activePtrs.delete(e.pointerId);
+    if (activePtrs.size < 2) pinchStartDist = 0;
+    if (activePtrs.size === 0) { panning = false; vp.classList.remove('panning'); }
+  };
   vp.addEventListener('pointerup', endPan);
   vp.addEventListener('pointercancel', endPan);
   vp.addEventListener('wheel', (e) => {
     e.preventDefault();
-    ui.mapZoom = Math.max(0.42, Math.min(2.2, +(ui.mapZoom * (e.deltaY < 0 ? 1.1 : 0.91)).toFixed(2)));
-    stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`;
+    ui.mapZoom = Math.max(0.22, Math.min(2.6, +(ui.mapZoom * (e.deltaY < 0 ? 1.1 : 0.91)).toFixed(2)));
+    applyStageTransform();
   }, { passive: false });
+
+  // Fullscreen & Portrait/Landscape Rotate Controls
+  const expandBtn = document.getElementById('mmExpandBtn');
+  if (expandBtn) {
+    expandBtn.onclick = () => {
+      const entering = !(ui.mmFullscreen || ui.mmRotated);
+      ui.mmFullscreen = entering;
+      if (!entering) ui.mmRotated = false;
+      ui.mmNeedsFit = true;
+      renderMaps();
+      requestAnimationFrame(() => applyMapAutoFit());
+      setTimeout(() => applyMapAutoFit(), 90);
+      if (entering) {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+    };
+  }
+
+  const rotateBtn = document.getElementById('mmRotateBtn');
+  if (rotateBtn) {
+    rotateBtn.onclick = () => {
+      const targetLandscape = !ui.mmRotated;
+      if (targetLandscape) {
+        ui.mmFullscreen = true;
+        ui.mmRotated = true;
+        ui.mmNeedsFit = true;
+        renderMaps();
+        setTimeout(() => applyMapAutoFit(), 60);
+        // Request fullscreen on <html> (never on #mapsCanvasCard directly!) so CSS rotate(90deg)
+        // stays unblocked even inside native browser Top-Layer fullscreen.
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            const p = (document.documentElement.requestFullscreen && !document.fullscreenElement)
+              ? document.documentElement.requestFullscreen().catch(() => {})
+              : Promise.resolve();
+            p.then(() => screen.orientation.lock('landscape'))
+              .then(() => {
+                // Only drop simulated CSS rotation if the viewport actually switched to landscape!
+                setTimeout(() => {
+                  if (window.innerWidth > window.innerHeight && ui.mmRotated) {
+                    ui.mmRotated = false;
+                    ui.mmNeedsFit = true;
+                    renderMaps();
+                    setTimeout(() => applyMapAutoFit(), 90);
+                  }
+                }, 120);
+              })
+              .catch(() => {});
+          }
+        } catch {}
+      } else {
+        ui.mmRotated = false;
+        ui.mmFullscreen = false;
+        ui.mmNeedsFit = true;
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        renderMaps();
+        setTimeout(() => applyMapAutoFit(), 80);
+      }
+    };
+  }
 
   document.getElementById('mmResetLayout').onclick = () => {
     pushMmUndo();
@@ -10501,13 +10838,43 @@ function bindMapEvents(activeMap, nodePositions = {}) {
     saveState(); renderMaps();
     showToast('Layout reset cleanly');
   };
-  document.getElementById('mmZoomIn').onclick = () => { ui.mapZoom = Math.min(2.2, +(ui.mapZoom * 1.16).toFixed(2)); stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`; };
-  document.getElementById('mmZoomOut').onclick = () => { ui.mapZoom = Math.max(0.42, +(ui.mapZoom * 0.86).toFixed(2)); stage.style.transform = `translate(${ui.mapPanX}px, ${ui.mapPanY}px) scale(${ui.mapZoom})`; };
+  document.getElementById('mmZoomIn').onclick = () => { ui.mapZoom = Math.min(2.6, +(ui.mapZoom * 1.18).toFixed(2)); applyStageTransform(); };
+  document.getElementById('mmZoomOut').onclick = () => { ui.mapZoom = Math.max(0.22, +(ui.mapZoom * 0.84).toFixed(2)); applyStageTransform(); };
   document.getElementById('mmZoomFit').onclick = () => applyMapAutoFit();
 }
 
-// Global keyboard shortcuts for Mind Maps (Enter sibling / Tab child / Delete)
+// Keep Mind Map synced with native fullscreen exit, Escape key & physical phone rotation
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && ui.mmFullscreen && !ui.mmRotated) {
+    ui.mmFullscreen = false;
+    ui.mmNeedsFit = true;
+    if (ui.view === 'year') renderMaps();
+  } else if (ui.view === 'year') {
+    setTimeout(() => applyMapAutoFit(), 80);
+  }
+});
+window.addEventListener('orientationchange', () => {
+  if (ui.mmRotated) ui.mmRotated = false;
+  if (ui.view === 'year') setTimeout(() => { ui.mmNeedsFit = true; renderMaps(); }, 180);
+});
+window.addEventListener('resize', () => {
+  if (ui.view === 'year') {
+    clearTimeout(window.__mmResizeT);
+    window.__mmResizeT = setTimeout(() => applyMapAutoFit(), 120);
+  }
+});
+
+// Global keyboard shortcuts for Mind Maps (Enter sibling / Tab child / Delete / Escape fullscreen)
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (ui.mmFullscreen || ui.mmRotated) && ui.view === 'year') {
+    ui.mmFullscreen = false;
+    ui.mmRotated = false;
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+    ui.mmNeedsFit = true;
+    renderMaps();
+    return;
+  }
   if (ui.view !== 'year' || ui.activeMapId === 'all' || !ui.selectedNodeId) return;
   if (document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
   const map = state.mindMaps.find(m => m.id === ui.activeMapId);
