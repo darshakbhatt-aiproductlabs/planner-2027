@@ -2,7 +2,7 @@
 <html lang="en" data-theme="ocean">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>My 2027 Planner</title>
 <meta name="theme-color" content="#00648f">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -4365,6 +4365,516 @@ body.tray-open-left  .app { padding-left: 378px; }
   opacity: 0;
   pointer-events: none;
 }
+
+/* =========================================================
+   MOBILE-FIRST POLISH & NATIVE APP SHELL (<= 768px)
+   Desktop (>= 769px) remains untouched.
+   ========================================================= */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 1024px) {
+  body.tray-open-right .app,
+  body.tray-open-left .app {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 12px calc(88px + env(safe-area-inset-bottom));
+    gap: 10px;
+    overflow-x: hidden;
+  }
+
+  /* Crucial: remove backdrop-filter/filter/transform from .topbar so the
+     fixed .nav-pills child anchors reliably to the viewport bottom! */
+  .topbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    position: sticky;
+    top: 6px;
+    z-index: 50;
+    background: rgba(6, 13, 19, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 7px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .clock-wrap {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-self: auto;
+    min-width: 0;
+  }
+  .clock-text,
+  .cmd-kbd {
+    display: none !important;
+  }
+  .dl-head-btn,
+  .tray-btn,
+  .cmd-trigger {
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Native frosted floating bottom tab bar (all 5 tabs always visible) */
+  .nav-pills {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px;
+    width: calc(100% - 20px) !important;
+    max-width: 440px;
+    margin: 0 auto;
+    justify-self: stretch !important;
+    overflow: visible;
+    border-radius: 22px;
+    background: rgba(7, 13, 19, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .nav-tab {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px 7px;
+    border-radius: 17px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-tab svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .nav-tab.active {
+    background: #f5f7f6;
+    color: #0b0e0c;
+    box-shadow: 0 2px 12px rgba(255, 255, 255, 0.22);
+  }
+
+  /* Toast floats cleanly above bottom tab bar */
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    border-radius: 16px;
+    justify-content: space-between;
+    max-width: calc(100vw - 24px);
+    font-size: 12px;
+  }
+
+  /* Today toolbar: horizontal scrollable category tags + balanced 2-button action row */
+  .today-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .today-toolbar-left {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 0 2px;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .today-toolbar-left::-webkit-scrollbar { display: none; }
+  .today-toolbar-left .group-tag {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 8.5px;
+    padding: 3px 6.5px;
+    letter-spacing: 0.05em;
+  }
+  .today-toolbar-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .today-toolbar-right button {
+    justify-content: center;
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+
+  /* Today cards & grid */
+  .today-grid,
+  .today-grid.modular-grid {
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: auto;
+    gap: 11px;
+  }
+  .today-grid.modular-grid > .panel-slot,
+  .today-grid.modular-grid > .panel-slot.span-wide,
+  .today-grid > .card {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    min-width: 0;
+  }
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .hero-date {
+    font-size: clamp(34px, 11vw, 48px) !important;
+  }
+  .today-coffee-strip {
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .edit-mode-banner {
+    padding: 10px 12px;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+
+  /* Sacred Deity Sanctum: tighten Japa row cleanly together */
+  .sanctum-card {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 11px 12px;
+    padding: 13px;
+    margin-bottom: 10px;
+  }
+  .sanctum-portrait {
+    width: 74px;
+    height: 74px;
+    border-radius: 14px;
+  }
+  .sanctum-mantra {
+    font-size: 18px !important;
+    line-height: 1.25;
+  }
+  .sanctum-japa {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 10px 0 0;
+    margin-top: 2px;
+  }
+  .sanctum-japa .japa-lbl {
+    font-size: 11px;
+    letter-spacing: 0.10em;
+  }
+
+  /* Studio: full-width native slide-up bottom sheet */
+  .side-tray,
+  .side-tray.side-left {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 86dvh;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.72);
+    transform: translateY(105%);
+    z-index: 95;
+  }
+  .side-tray.open,
+  .side-tray.side-left.open {
+    transform: translateY(0);
+  }
+  .side-tray::before {
+    content: '';
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.24);
+    margin: 9px auto 0;
+    flex-shrink: 0;
+  }
+  .tray-head {
+    padding: 10px 16px 10px;
+  }
+  .tray-title {
+    font-size: 18px;
+  }
+  .tray-side-seg {
+    display: none !important;
+  }
+  .tray-body {
+    padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Modals fit cleanly with internal scroll on short phones */
+  .modal-backdrop {
+    padding: 12px;
+    align-items: center;
+    overflow-y: auto;
+    z-index: 110;
+  }
+  .modal {
+    width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+  .modal.dl-modal {
+    max-width: 100%;
+  }
+  .upi-qr-frame {
+    width: min(196px, 68vw);
+  }
+
+  /* Week calendar: clean wrapping header + smooth horizontal scroll */
+  .week-card {
+    padding: 12px;
+    min-height: auto;
+  }
+  .week-header {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .week-range {
+    font-size: 23px;
+  }
+  .week-quick {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .week-quick .inline-input {
+    min-width: 0;
+    flex: 1;
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+  .week-quick .btn-accent {
+    flex-shrink: 0;
+    padding: 8px 14px;
+  }
+  .week-allday {
+    gap: 5px;
+  }
+  .week-scroll {
+    max-height: 60dvh;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+  }
+  .week-grid-wrap {
+    min-width: 680px;
+  }
+  .week-day-headers,
+  .week-body {
+    grid-template-columns: 44px repeat(7, 1fr);
+  }
+  .week-day-hdr .dnum {
+    font-size: 19px;
+  }
+  .hour-toggle-btn {
+    text-align: left;
+    padding-left: 12px;
+  }
+  .wk-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  /* 2027 Mind Maps: compact canvas, crisp single-row controls, zero clipping */
+  .maps-shell {
+    min-height: auto;
+    gap: 10px;
+  }
+  .maps-subnav {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .map-pill {
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+  .maps-canvas-card {
+    height: 58dvh;
+    min-height: 410px;
+    max-height: 540px;
+  }
+  .maps-footer {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .maps-hint {
+    display: none;
+  }
+  .maps-zoom {
+    padding: 3px 5px;
+  }
+  .maps-zoom button {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .mm-action-bar {
+    top: 8px;
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    border-radius: 14px;
+    padding: 6px 8px;
+  }
+  .mm-action-bar::-webkit-scrollbar { display: none; }
+  .mm-action-bar > * { flex-shrink: 0; }
+
+  /* Notes & Me tabs */
+  .notes-grid,
+  .me-grid {
+    grid-template-columns: 1fr !important;
+    gap: 11px;
+  }
+  .me-coffee-banner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .me-coffee-banner > div:last-child {
+    min-width: 0 !important;
+    width: 100%;
+    align-items: center;
+  }
+  .me-coffee-banner .upi-opt-badge {
+    align-self: center !important;
+  }
+  .me-coffee-banner > div:last-child > div {
+    justify-content: center;
+  }
+  .me-fields {
+    grid-template-columns: 1fr !important;
+    gap: 9px;
+  }
+  .year-grid-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .checkin-tiles {
+    gap: 4px;
+  }
+  .ci-tile {
+    padding: 6px 2px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Keep topbar crisp & spacious on narrow phones (360-520px) */
+  .dl-head-btn {
+    font-size: 0;
+    width: 32px;
+    padding: 0;
+    gap: 0;
+  }
+  .dl-head-btn::before {
+    content: '⬇';
+    font-size: 13px;
+    line-height: 1;
+  }
+  .cmd-trigger {
+    font-size: 0;
+    width: 32px;
+    padding: 0;
+    gap: 0;
+  }
+  .cmd-trigger svg {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+  }
+  .tray-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .maps-canvas-card {
+    height: 56dvh;
+    min-height: 380px;
+  }
+}
 </style>
 </head>
 <body>
@@ -5310,6 +5820,12 @@ function closeModal() {
 }
 document.getElementById('modalBackdrop').addEventListener('click', (e) => {
   if (e.target.id === 'modalBackdrop') closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const bd = document.getElementById('modalBackdrop');
+    if (bd && !bd.classList.contains('hidden')) closeModal();
+  }
 });
 
 /* =========================================================
@@ -9579,10 +10095,14 @@ function applyMapAutoFit() {
   });
   const bw = Math.max(100, maxX - minX);
   const bh = Math.max(100, maxY - minY);
-  const padX = 48, padTop = 82, padBot = 58;
-  const availW = Math.max(200, vpRect.width - padX * 2);
-  const availH = Math.max(200, vpRect.height - padTop - padBot);
-  const zoom = Math.max(0.42, Math.min(1.05, +(Math.min(availW / bw, availH / bh)).toFixed(2)));
+  const isNarrow = vpRect.width < 640;
+  const padX = isNarrow ? 14 : 48;
+  const padTop = isNarrow ? 44 : 82;
+  const padBot = isNarrow ? 48 : 58;
+  const availW = Math.max(140, vpRect.width - padX * 2);
+  const availH = Math.max(140, vpRect.height - padTop - padBot);
+  const minZoom = isNarrow ? 0.22 : 0.42;
+  const zoom = Math.max(minZoom, Math.min(1.05, +(Math.min(availW / bw, availH / bh)).toFixed(2)));
   const contentCx = (minX + maxX) / 2;
   const contentCy = (minY + maxY) / 2;
   const vpCx = vpRect.width / 2;
